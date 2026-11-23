@@ -418,6 +418,13 @@
   .letra-vacia { display: grid; gap: 10px; justify-items: center; padding: 6px 0 4px; }
   .letra-vacia .sub { font-size: 14px; color: var(--parchment-dim); max-width: 44ch; }
   .letra-vacia .barra { width: min(320px, 100%); }
+  /* Subtítulo: la letra traducida debajo de la línea que se canta */
+  .trad { display: block; font-style: normal; font-weight: 500; letter-spacing: 0; line-height: 1.3; color: var(--brass); margin-top: 4px; }
+  .linea.actual .trad { font-size: 17px; }
+  .k-linea.actual .trad { font-size: clamp(18px, 3.4vw, 40px); margin-top: .35em; }
+  .e-linea.actual .trad { font-size: clamp(13px, 1.4vw, 17px); color: var(--e-tenue); margin-top: 2px; }
+  .letra-acciones .chip[aria-pressed="true"], .k-cabeza .boton[aria-pressed="true"] { color: var(--brass); }
+  .k-cabeza .boton[aria-pressed="true"] { border-color: var(--brass); }
 
   .karaoke { position: fixed; inset: 0; z-index: 20; background: var(--bg); display: flex; flex-direction: column; padding: calc(20px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left)); animation: entrar .3s var(--suave); }
   .k-cabeza { display: flex; align-items: center; gap: 12px; }
@@ -872,6 +879,7 @@
   <symbol id="i-descargar" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M20 15v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4"/></symbol>
   <symbol id="i-restablecer" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
   <symbol id="i-pantalla" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-subtitulo" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 11h10"/><path d="M7 15h5"/><path d="M15 15h2"/></symbol>
   <symbol id="i-lapiz" viewBox="0 0 24 24"><path d="M17 3a2.85 2.85 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></symbol>
   <symbol id="i-rehacer" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M3 21v-5h5"/></symbol>
   <symbol id="i-borrar" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></symbol>
@@ -1078,6 +1086,7 @@
             <button id="eAcercar" type="button" data-i18n-aria="eAcercar" aria-label="Acercar">+</button>
           </div>
           <button class="e-boton" id="eLetraBtn" type="button" aria-pressed="true" data-i18n-titulo="eLetraT"><svg class="icono" aria-hidden="true"><use href="#i-microfono"/></svg><span class="txt-angosto" data-i18n="letraT">Letra</span></button>
+          <button class="e-boton" id="eSubtitulo" type="button" aria-pressed="false" data-i18n-titulo="subtituloT"><svg class="icono" aria-hidden="true"><use href="#i-subtitulo"/></svg><span class="txt-angosto" data-i18n="subtitulo">Subtítulo</span></button>
           <button class="e-boton" id="eKaraoke" type="button" data-i18n-titulo="karaoke"><svg class="icono" aria-hidden="true"><use href="#i-pantalla"/></svg><span class="txt-angosto" data-i18n="karaoke">Karaoke</span></button>
           <button class="e-boton e-solo-pistas" id="eTodo" type="button" data-i18n-titulo="eTodo"><svg class="icono" aria-hidden="true"><use href="#i-expandir"/></svg><span class="txt-angosto" data-i18n="eTodo">Ver toda</span></button>
           <button class="e-boton principal" id="eExportar" type="button" data-i18n-titulo="expT"><svg class="icono" aria-hidden="true"><use href="#i-descargar"/></svg><span class="txt-angosto" data-i18n="expT">Exportar mezcla</span></button>
@@ -1129,6 +1138,7 @@
     <div class="panel letra" id="panelLetra">
       <div class="label" data-i18n="letraT">Letra</div>
       <div class="letra-acciones" id="letraAcciones" hidden>
+        <button class="chip" id="subtituloBtn" type="button" aria-pressed="false" data-i18n-aria="subtituloT" aria-label="Subtítulo"><svg class="icono" aria-hidden="true"><use href="#i-subtitulo"/></svg><span class="txt" data-i18n="subtitulo">Subtítulo</span></button>
         <button class="chip" id="abrirKaraoke" type="button" data-i18n-aria="karaoke" aria-label="Karaoke"><svg class="icono" aria-hidden="true"><use href="#i-pantalla"/></svg><span class="txt" data-i18n="karaoke">Karaoke</span></button>
         <button class="chip" id="editarLetra" type="button" data-i18n-aria="editarLetra" aria-label="Editar letra"><svg class="icono" aria-hidden="true"><use href="#i-lapiz"/></svg><span class="txt" data-i18n="editarLetra">Editar letra</span></button>
         <button class="chip" id="rehacerLetra" type="button" data-i18n-aria="otraVez" aria-label="Volver a sacar"><svg class="icono" aria-hidden="true"><use href="#i-rehacer"/></svg><span class="txt" data-i18n="otraVez">Volver a sacar</span></button>
@@ -1153,6 +1163,7 @@
         <p class="linea siguiente" id="lineaSiguiente"></p>
       </div>
       <p class="fuente-letra" id="fuenteLetra" hidden></p>
+      <p class="fuente-letra" id="estadoTrad" hidden></p>
     </div>
 
     <div class="panel" id="panelPistas">
@@ -1199,7 +1210,8 @@
         <kbd>Espacio</kbd> <span data-i18n="atajoTocar">tocar</span> ·
         <kbd>←</kbd><kbd>→</kbd> 5 s ·
         <kbd>L</kbd> loop ·
-        <kbd>M</kbd> <span data-i18n="atajoMetro">metrónomo</span>
+        <kbd>M</kbd> <span data-i18n="atajoMetro">metrónomo</span> ·
+        <kbd>T</kbd> <span data-i18n="atajoSub">subtítulo</span>
       </span>
     </p>
 
@@ -1291,6 +1303,7 @@
   <div class="k-cabeza">
     <button class="play" id="kPlay" type="button" data-i18n-aria="tocar" aria-label="Tocar"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
     <h2 id="kTitulo"></h2>
+    <button class="boton" id="kSubtitulo" type="button" aria-pressed="false" data-i18n-aria="subtituloT" aria-label="Subtítulo"><svg class="icono" aria-hidden="true"><use href="#i-subtitulo"/></svg><span data-i18n="subtitulo">Subtítulo</span></button>
     <button class="boton" id="cerrarKaraoke" type="button" data-i18n="cerrar">Cerrar</button>
   </div>
   <div class="k-lineas">
@@ -2470,6 +2483,42 @@ onmessage = async (e) => {
 };
 </script>
 
+<!-- =====================================================================
+  Traductor (Web Worker de módulo): Opus-MT español ⇄ inglés con Transformers.js.
+  Solo se usa si el navegador no trae su propio traductor (el de Chrome).
+===================================================================== -->
+<script type="text/plain" id="codigoTraductor">
+import { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
+const modelos = {};
+onmessage = async (e) => {
+  const { de, a, lineas } = e.data;
+  try {
+    const clave = `${de}-${a}`;
+    if (!modelos[clave]) {
+      const archivos = {};
+      modelos[clave] = await pipeline('translation', `Xenova/opus-mt-${clave}`, {
+        device: 'wasm', dtype: 'q8',
+        progress_callback: (p) => {
+          if (p.status !== 'progress' || !p.total) return;
+          archivos[p.file] = [p.loaded, p.total];
+          const v = Object.values(archivos);
+          postMessage({ tipo: 'progreso', etapa: 'descargandoTrad', progreso: v.reduce((s, x) => s + x[0], 0) / v.reduce((s, x) => s + x[1], 0) });
+        },
+      });
+    }
+    const tr = modelos[clave], salida = [];
+    for (let i = 0; i < lineas.length; i += 6) {
+      postMessage({ tipo: 'progreso', etapa: 'traduciendo', progreso: i / lineas.length });
+      const r = await tr(lineas.slice(i, i + 6), { max_new_tokens: 96 });
+      salida.push(...r.map((x) => x.translation_text));
+    }
+    postMessage({ tipo: 'listo', lineas: salida });
+  } catch (err) {
+    postMessage({ tipo: 'error', mensaje: err.message || String(err) });
+  }
+};
+</script>
+
 <script>
 /* =====================================================================
  * Textos
@@ -2512,6 +2561,10 @@ const TEXTOS = {
     kick: 'Bombo', snare: 'Redoblante', toms: 'Toms', cymbals: 'Platillos', congas: 'Congas y timbal', campana: 'Campana y platillos',
     'sec:Intro': 'Intro', 'sec:Estrofa': 'Estrofa', 'sec:Coro': 'Coro', 'sec:Puente': 'Puente', 'sec:Final': 'Final', 'sec:Canción': 'Canción', 'sec:Parte': 'Parte',
     credito: 'Hecha por Anggelo Berdejo — El Ñañe', otras: 'Otras herramientas', paypal: 'Apoya este proyecto en PayPal',
+    subtitulo: 'Subtítulo', subtituloT: 'Subtítulo: la letra traducida debajo (español ⇄ inglés)', atajoSub: 'subtítulo',
+    traduciendo: 'Traduciendo la letra al {i}', descargandoTrad: 'Descargando el traductor (solo la primera vez)',
+    tradError: 'No se pudo traducir', tradSinPt: 'para portugués abre Ensayo en Chrome', tradRed: 'la primera vez necesita internet',
+    idiomaEs: 'español', idiomaEn: 'inglés', idiomaPt: 'portugués',
     letraT: 'Letra', sacarLetra: 'Sacar la letra', letraNota: 'Busca la letra en internet y la pone al ritmo de la voz. Si no la encuentra, la IA la escucha y la escribe.',
     eLetraT: 'Mostrar u ocultar la letra', eSinLetra: 'Esta canción todavía no tiene letra.',
     letraAntes: 'Letra antes', letraDespues: 'Letra después', ajusteLetra: 'Ajuste fino: mueve toda la letra antes o después',
@@ -2584,6 +2637,10 @@ const TEXTOS = {
     buscandoLetra: 'Searching the lyrics online', buscarT: 'Search online', buscarPh: 'Artist and song', buscar: 'Search', oPegala: 'Or paste them',
     sinResultados: 'Nothing found. Try just the song name.', conTiempos: 'timed', soloTexto: 'text only', sinConexion: 'Offline: could not search.',
     fuenteInternet: 'Lyrics from the internet (LRCLIB): {t}', fuenteIA: 'Lyrics heard by the AI', fuentePropia: 'Lyrics added by you', cambiar: 'change',
+    subtitulo: 'Subtitles', subtituloT: 'Subtitles: the lyrics translated underneath (Spanish ⇄ English)', atajoSub: 'subtitles',
+    traduciendo: 'Translating the lyrics to {i}', descargandoTrad: 'Downloading the translator (first time only)',
+    tradError: 'Could not translate', tradSinPt: 'for Portuguese open Ensayo in Chrome', tradRed: 'the first time it needs internet',
+    idiomaEs: 'Spanish', idiomaEn: 'English', idiomaPt: 'Portuguese',
     letraT: 'Lyrics', sacarLetra: 'Get the lyrics', letraNota: 'Finds the lyrics online and syncs them to the vocals. If they are not found, the AI listens and writes them.',
     descargandoLetra: 'Downloading the lyrics model (first time only)', escuchandoLetra: 'Listening to the vocals and writing the lyrics',
     sinLetra: 'No sung lyrics were found in this song.', ocultarLetra: 'Hide lyrics', otraVez: 'Get them again',
@@ -3566,6 +3623,9 @@ function pintarLetra() {
     a.onclick = (e) => { e.preventDefault(); abrirPegarLetra(); };
     $('fuenteLetra').append(a);
   }
+  if (tradEnCurso !== (S.cancion && S.cancion.id)) tradEstado = '';
+  pintarEstadoTrad();
+  if (hay) traducirLetra();
   lineaActual = -2;
 }
 
@@ -3719,17 +3779,144 @@ function moverLetra(s) {
   if (idx !== lineaActual) {
     lineaActual = idx;
     for (const [id, d] of [...LINEAS_CUADRO, ...LINEAS_KARAOKE, ...LINEAS_ESTUDIO]) {
-      $(id).innerHTML = idx + d >= 0 ? lineaHtml(idx + d) : '';
+      $(id).innerHTML = idx + d >= 0 ? lineaHtml(idx + d) + (d === 0 ? subtituloHtml(idx) : '') : '';
       $(id).dataset.linea = idx + d;
     }
   }
   for (const id of ['lineaActual', 'kActual', 'eLineaActual']) {
-    $(id).querySelectorAll('span').forEach((w) => {
+    $(id).querySelectorAll('span[data-i]').forEach((w) => {
       const p = l.palabras[+w.dataset.i];
       w.style.setProperty('--p', `${Math.round(progresoPalabra(p, s) * 1000) / 10}%`);
     });
   }
 }
+
+/* ---------- Subtítulo: la letra traducida debajo (español ⇄ inglés) ----------
+ * Una canción en español sale con subtítulo en inglés y una en inglés, en español.
+ * Usa el traductor integrado de Chrome si existe (rápido, sin descargas aparte);
+ * si no, un modelo Opus-MT en un worker, que se descarga una vez y queda guardado.
+ * La traducción se guarda con la canción y se rehace sola si cambia la letra. */
+let verSubtitulo = !!leerPref('subtitulo', false);
+let tradEnCurso = null, tradEstado = '', trabajadorTrad = null;
+const NOMBRE_IDIOMA = { es: 'idiomaEs', en: 'idiomaEn', pt: 'idiomaPt' };
+const textosDeLineas = (l) => l.lineas.map((ln) => ln.map((i) => l.palabras[i].t.trim()).join(' ').replace(/\s+/g, ' ').trim());
+function firmaDe(lineas) {
+  const s = lineas.join('\n');
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) | 0;
+  return `${lineas.length}:${h}`;
+}
+const PISTAS_ES = new Set('el la los las que de y en un una por con para se mi tu te lo es yo pero como más mas qué porque quiero amor corazón cuando eres soy está estoy todo nada siempre nunca vida ya hay tengo sin sus del al le muy bien eso esta este mí tú él'.split(' '));
+const PISTAS_EN = new Set("the and you i to of in my is it that your for on be love oh baby don't i'm we all so but with what this when can just know like never feel got want it's can't won't you're".split(' '));
+// Idioma de la letra: el elegido en Ajustes, o adivinado por las palabras más comunes
+function idiomaDe(lineas) {
+  if (idiomaLetra === 'spanish') return 'es';
+  if (idiomaLetra === 'english') return 'en';
+  if (idiomaLetra === 'portuguese') return 'pt';
+  let es = 0, en = 0;
+  for (const ln of lineas) for (const w of ln.toLowerCase().replace(/[^\p{L}' ]/gu, ' ').split(/\s+/)) {
+    if (PISTAS_ES.has(w)) es++;
+    if (PISTAS_EN.has(w)) en++;
+  }
+  if (/[ñ¿¡áéíóú]/i.test(lineas.join(' '))) es += 3;
+  return es >= en ? 'es' : 'en';
+}
+const destinoDe = (de) => de === 'en' ? 'es' : de === 'es' ? 'en' : (idioma === 'en' ? 'en' : 'es');
+function tradValida(c) {
+  const l = c && c.letra;
+  if (!l || !l.palabras.length || !c.traduccion) return false;
+  const lineas = textosDeLineas(l);
+  return c.traduccion.firma === firmaDe(lineas) && c.traduccion.de === idiomaDe(lineas);
+}
+// Algunos navegadores traen el traductor a medias y nunca contestan: se espera un límite
+const conLimite = (promesa, ms) => Promise.race([promesa, new Promise((ok) => setTimeout(() => ok(null), ms))]);
+async function traductorDelNavegador(de, a) {
+  if (!('Translator' in self)) return null;
+  try {
+    const disp = await conLimite(Translator.availability({ sourceLanguage: de, targetLanguage: a }), 4000);
+    if (!disp || disp === 'unavailable') return null;
+    const tr = await conLimite(Translator.create({
+      sourceLanguage: de, targetLanguage: a,
+      monitor(m) { m.addEventListener('downloadprogress', (e) => avisoTrad('descargandoTrad', e.loaded)); },
+    }), disp === 'available' ? 8000 : 180000);
+    if (!tr) return null;
+    // Probar que de verdad traduce antes de confiar en él
+    return (await conLimite(tr.translate('hola'), 8000)) ? tr : null;
+  } catch (e) { return null; }
+}
+function avisoTrad(clave, p, vars) {
+  tradEstado = t(clave, vars) + (p != null ? ` · ${Math.round(Math.min(1, p) * 100)} %` : '');
+  pintarEstadoTrad();
+}
+function pintarEstadoTrad() {
+  const l = S.cancion && S.cancion.letra;
+  $('estadoTrad').hidden = !verSubtitulo || !tradEstado || !(l && l.palabras.length);
+  $('estadoTrad').textContent = tradEstado;
+}
+async function traducirLetra(c = S.cancion) {
+  if (!verSubtitulo || !c || !c.letra || !c.letra.palabras.length || tradEnCurso === c.id) return;
+  if (tradValida(c)) { tradEstado = ''; pintarEstadoTrad(); return; }
+  const lineas = textosDeLineas(c.letra), firma = firmaDe(lineas);
+  const de = idiomaDe(lineas), a = destinoDe(de), nombre = { i: t(NOMBRE_IDIOMA[a]) };
+  tradEnCurso = c.id;
+  lineaActual = -2;
+  avisoTrad('traduciendo', 0, nombre);
+  try {
+    // Los coros se repiten: cada línea distinta se traduce una sola vez
+    const unicas = [...new Set(lineas)], hechas = new Map();
+    const tr = await traductorDelNavegador(de, a);
+    if (tr) {
+      for (let i = 0; i < unicas.length; i++) {
+        hechas.set(unicas[i], await tr.translate(unicas[i]));
+        avisoTrad('traduciendo', (i + 1) / unicas.length, nombre);
+      }
+      if (tr.destroy) tr.destroy();
+    } else {
+      if (de === 'pt') throw new Error(t('tradSinPt'));
+      if (!trabajadorTrad) trabajadorTrad = new Worker(URL.createObjectURL(new Blob([$('codigoTraductor').textContent], { type: 'text/javascript' })), { type: 'module' });
+      const salida = await new Promise((ok, mal) => {
+        trabajadorTrad.onmessage = (e) => {
+          const m = e.data;
+          if (m.tipo === 'progreso') avisoTrad(m.etapa, m.progreso, nombre);
+          else if (m.tipo === 'listo') ok(m.lineas);
+          else mal(new Error(m.mensaje));
+        };
+        trabajadorTrad.onerror = (e) => mal(new Error(e.message || t('tradRed')));
+        trabajadorTrad.postMessage({ de, a, lineas: unicas });
+      });
+      unicas.forEach((u, i) => hechas.set(u, salida[i] || ''));
+    }
+    // Sin el punto final que agregan los traductores si la línea original no lo tenía
+    const pulir = (orig, tr) => (/[.!?…]$/.test(orig) ? tr : tr.replace(/\.$/, '')).trim();
+    c.traduccion = { firma, de, a, lineas: lineas.map((x) => pulir(x, hechas.get(x) || '')) };
+    tradEstado = '';
+    bdHacer('canciones', 'readwrite', (st) => st.put(c)).catch(() => {});
+  } catch (err) {
+    if (trabajadorTrad) { trabajadorTrad.terminate(); trabajadorTrad = null; }
+    const msg = err.message || '';
+    tradEstado = `${t('tradError')}: ${/fetch|network|load/i.test(msg) && !navigator.onLine ? t('tradRed') : msg}`;
+  }
+  tradEnCurso = null;
+  lineaActual = -2;
+  pintarEstadoTrad();
+}
+// El subtítulo de la línea que se canta (o "…" mientras se traduce)
+function subtituloHtml(idx) {
+  const c = S.cancion;
+  if (!verSubtitulo || !c) return '';
+  const txt = c.traduccion && tradValida(c) ? c.traduccion.lineas[idx] : tradEnCurso === c.id ? '…' : '';
+  return txt ? `<em class="trad"${c.traduccion ? ` lang="${c.traduccion.a}"` : ''}>${txt.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</em>` : '';
+}
+function ponerSubtitulo(v) {
+  verSubtitulo = !!v;
+  guardarPref('subtitulo', verSubtitulo);
+  for (const id of ['subtituloBtn', 'kSubtitulo', 'eSubtitulo']) $(id).setAttribute('aria-pressed', verSubtitulo ? 'true' : 'false');
+  if (!verSubtitulo) tradEstado = '';
+  lineaActual = -2;
+  pintarEstadoTrad();
+  traducirLetra();
+}
+for (const id of ['subtituloBtn', 'kSubtitulo', 'eSubtitulo']) $(id).onclick = () => ponerSubtitulo(!verSubtitulo);
 
 /* ---------- Karaoke a pantalla completa ---------- */
 function abrirKaraoke() {
@@ -3858,6 +4045,7 @@ function aplicarCalidadLetra(c) {
 function aplicarIdiomaLetra(i) {
   idiomaLetra = ['spanish', 'english', 'portuguese'].includes(i) ? i : '';
   document.querySelectorAll('#letraIdioma button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.idiomaLetra === idiomaLetra ? 'true' : 'false'));
+  if (typeof verSubtitulo !== 'undefined' && S.cancion) { lineaActual = -2; traducirLetra(); }
   guardarPref('idiomaLetra', idiomaLetra);
 }
 
@@ -5771,6 +5959,7 @@ document.addEventListener('keydown', (e) => {
   else if (e.code === 'KeyL') $('loopBtn').click();
   else if (e.code === 'KeyM') $('click').click();
   else if (e.code === 'KeyK' && S.cancion && S.cancion.letra) ($('karaoke').hidden ? abrirKaraoke() : cerrarKaraoke());
+  else if (e.code === 'KeyT' && S.cancion && S.cancion.letra) ponerSubtitulo(!verSubtitulo);
 });
 
 addEventListener('resize', () => { if (S.a) { ubicarCapa(); dibujarOndas(); redimensionarEstudio(); } });
@@ -5821,6 +6010,7 @@ requestAnimationFrame(cuadro);
 aplicarNotacion(leerPref('notacion', 'latina'));
 aplicarCalidadLetra(leerPref('calidadLetra', 'normal'));
 aplicarIdiomaLetra(leerPref('idiomaLetra', ''));
+ponerSubtitulo(verSubtitulo);
 modo = ['estudio', 'salsa'].includes(leerPref('modo', 'rapido')) ? leerPref('modo', 'rapido') : 'rapido';
 document.querySelectorAll('#modos button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.modo === modo ? 'true' : 'false'));
 aplicarTema(leerPref('tema', 'calido'));

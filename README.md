@@ -14,6 +14,7 @@ Separa la voz, la batería, el bajo y más de cualquier canción con IA, directo
   - **Letra de internet automática:** al terminar de separar busca la letra en [LRCLIB](https://lrclib.net) por el nombre del archivo. Si es la misma versión usa sus tiempos; si no, la IA la sincroniza con la voz. En "Editar letra" se puede buscar otra versión.
   - **Tu propia letra:** pégala (o carga un .txt) al subir la canción o desde el reproductor; la IA solo pone los tiempos y se ve tu texto tal cual. Un archivo .lrc ya trae los tiempos.
   - **Karaoke a pantalla completa** (botón Karaoke o tecla K).
+  - **Subtítulo traducido** (botón Subtítulo o tecla T): debajo de la línea que se canta aparece su traducción; una canción en español sale con subtítulo en inglés y una en inglés, en español. Usa el traductor integrado de Chrome; en otros navegadores descarga una vez un traductor de IA ([Opus-MT](https://huggingface.co/Xenova/opus-mt-es-en), unos 110 MB) que queda guardado.
 - **Velocidad** del 50 % al 150 % sin cambiar la afinación, y **tono** de −12 a +12 semitonos.
 - **Acordes** en una tira que corre con la música. Se calculan sin la voz ni la batería y con el bajo como guía. Se transponen solos si cambias el tono.
 - **Tonalidad, BPM e inicio de compás.**

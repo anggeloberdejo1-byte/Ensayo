@@ -3806,27 +3806,38 @@ function firmaDe(lineas) {
   for (let i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) | 0;
   return `${lineas.length}:${h}`;
 }
-const PISTAS_ES = new Set('el la los las que de y en un una por con para se mi tu te lo es yo pero como más mas qué porque quiero amor corazón cuando eres soy está estoy todo nada siempre nunca vida ya hay tengo sin sus del al le muy bien eso esta este mí tú él'.split(' '));
-const PISTAS_EN = new Set("the and you i to of in my is it that your for on be love oh baby don't i'm we all so but with what this when can just know like never feel got want it's can't won't you're".split(' '));
-// Idioma de la letra: el elegido en Ajustes, o adivinado por las palabras más comunes
-function idiomaDe(lineas) {
-  if (idiomaLetra === 'spanish') return 'es';
-  if (idiomaLetra === 'english') return 'en';
-  if (idiomaLetra === 'portuguese') return 'pt';
+const PISTAS_ES = new Set('el la los las que de y en un una unos unas por con para se mi mis tu tus te lo es yo pero como más mas qué porque quiero quieres amor corazón cuando eres soy está estás estoy todo toda nada siempre nunca vida ya hay tengo tienes sin sus del al le les muy bien eso esta este esa ese mí tú él ella nos nosotros vamos voy va puedo sé sabes noche día cielo dime ti contigo conmigo donde dónde aquí así otra otro hasta desde también sólo solo bailar baila mami'.split(' '));
+const PISTAS_EN = new Set("the and you i to of in my is it that your for on be love oh baby don't i'm we all so but with what this when can just know like never feel got want it's can't won't you're are was were your yeah gonna wanna 'cause cause tonight night heart ever gotta been have has will do down up out go get let she he they her his there where one time say see now make take give need why how would could should if our us them their i'll i've i'd we're they're ain't from about into only still back way girl boy"
+  .split(' '));
+// Idioma de un texto por sus palabras más comunes: 'es', 'en' o '' si no se sabe
+function idiomaDeTexto(txt) {
   let es = 0, en = 0;
-  for (const ln of lineas) for (const w of ln.toLowerCase().replace(/[^\p{L}' ]/gu, ' ').split(/\s+/)) {
+  for (const w of txt.toLowerCase().replace(/[’`]/g, "'").replace(/[^\p{L}' ]/gu, ' ').split(/\s+/)) {
     if (PISTAS_ES.has(w)) es++;
     if (PISTAS_EN.has(w)) en++;
   }
-  if (/[ñ¿¡áéíóú]/i.test(lineas.join(' '))) es += 3;
-  return es >= en ? 'es' : 'en';
+  if (/[ñ¿¡áéíóú]/i.test(txt)) es += 2;
+  return es > en ? 'es' : en > es ? 'en' : '';
+}
+// Idioma de toda la letra (para las líneas que no dicen nada por sí solas). No se usa el ajuste
+// "Letra: idioma de la canción" porque ese es para la IA que escucha, no para traducir.
+function idiomaDe(lineas) {
+  if (idiomaLetra === 'portuguese') return 'pt';
+  return idiomaDeTexto(lineas.join(' ')) || 'es';
 }
 const destinoDe = (de) => de === 'en' ? 'es' : de === 'es' ? 'en' : (idioma === 'en' ? 'en' : 'es');
+const VERSION_TRAD = 2;
 function tradValida(c) {
   const l = c && c.letra;
-  if (!l || !l.palabras.length || !c.traduccion) return false;
-  const lineas = textosDeLineas(l);
-  return c.traduccion.firma === firmaDe(lineas) && c.traduccion.de === idiomaDe(lineas);
+  if (!l || !l.palabras.length || !c.traduccion || c.traduccion.v !== VERSION_TRAD) return false;
+  return c.traduccion.firma === firmaDe(textosDeLineas(l));
+}
+// ¿La "traducción" quedó casi igual al original? Entonces se tradujo en la dirección equivocada
+function casiIgual(x, y) {
+  const pal = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').match(/[a-z0-9']+/g) || [];
+  const A = pal(x), B = new Set(pal(y));
+  if (!A.length) return false;
+  return A.filter((w) => B.has(w)).length / A.length > 0.6;
 }
 // Algunos navegadores traen el traductor a medias y nunca contestan: se espera un límite
 const conLimite = (promesa, ms) => Promise.race([promesa, new Promise((ok) => setTimeout(() => ok(null), ms))]);
@@ -3841,7 +3852,7 @@ async function traductorDelNavegador(de, a) {
     }), disp === 'available' ? 8000 : 180000);
     if (!tr) return null;
     // Probar que de verdad traduce antes de confiar en él
-    return (await conLimite(tr.translate('hola'), 8000)) ? tr : null;
+    return (await conLimite(tr.translate(de === 'en' ? 'hello' : 'hola'), 8000)) ? tr : null;
   } catch (e) { return null; }
 }
 function avisoTrad(clave, p, vars) {
@@ -3853,42 +3864,65 @@ function pintarEstadoTrad() {
   $('estadoTrad').hidden = !verSubtitulo || !tradEstado || !(l && l.palabras.length);
   $('estadoTrad').textContent = tradEstado;
 }
+// Traduce una lista de líneas de un idioma a otro (traductor de Chrome o, si no hay, Opus-MT)
+async function traducirLineas(lista, de, a, alAvanzar) {
+  const tr = await traductorDelNavegador(de, a);
+  if (tr) {
+    const salida = [];
+    for (let i = 0; i < lista.length; i++) { salida.push(await tr.translate(lista[i])); alAvanzar((i + 1) / lista.length); }
+    if (tr.destroy) tr.destroy();
+    return salida;
+  }
+  if (de === 'pt') throw new Error(t('tradSinPt'));
+  if (!trabajadorTrad) trabajadorTrad = new Worker(URL.createObjectURL(new Blob([$('codigoTraductor').textContent], { type: 'text/javascript' })), { type: 'module' });
+  return new Promise((ok, mal) => {
+    trabajadorTrad.onmessage = (e) => {
+      const m = e.data;
+      if (m.tipo === 'progreso') m.etapa === 'traduciendo' ? alAvanzar(m.progreso) : avisoTrad(m.etapa, m.progreso);
+      else if (m.tipo === 'listo') ok(m.lineas);
+      else mal(new Error(m.mensaje));
+    };
+    trabajadorTrad.onerror = (e) => mal(new Error(e.message || t('tradRed')));
+    trabajadorTrad.postMessage({ de, a, lineas: lista });
+  });
+}
 async function traducirLetra(c = S.cancion) {
   if (!verSubtitulo || !c || !c.letra || !c.letra.palabras.length || tradEnCurso === c.id) return;
   if (tradValida(c)) { tradEstado = ''; pintarEstadoTrad(); return; }
   const lineas = textosDeLineas(c.letra), firma = firmaDe(lineas);
-  const de = idiomaDe(lineas), a = destinoDe(de), nombre = { i: t(NOMBRE_IDIOMA[a]) };
+  const general = idiomaDe(lineas), principal = destinoDe(general);
   tradEnCurso = c.id;
   lineaActual = -2;
-  avisoTrad('traduciendo', 0, nombre);
   try {
-    // Los coros se repiten: cada línea distinta se traduce una sola vez
+    // Cada línea distinta (los coros se repiten) va en su idioma: si la canción mezcla
+    // español e inglés, cada línea sale traducida al otro
     const unicas = [...new Set(lineas)], hechas = new Map();
-    const tr = await traductorDelNavegador(de, a);
-    if (tr) {
-      for (let i = 0; i < unicas.length; i++) {
-        hechas.set(unicas[i], await tr.translate(unicas[i]));
-        avisoTrad('traduciendo', (i + 1) / unicas.length, nombre);
-      }
-      if (tr.destroy) tr.destroy();
-    } else {
-      if (de === 'pt') throw new Error(t('tradSinPt'));
-      if (!trabajadorTrad) trabajadorTrad = new Worker(URL.createObjectURL(new Blob([$('codigoTraductor').textContent], { type: 'text/javascript' })), { type: 'module' });
-      const salida = await new Promise((ok, mal) => {
-        trabajadorTrad.onmessage = (e) => {
-          const m = e.data;
-          if (m.tipo === 'progreso') avisoTrad(m.etapa, m.progreso, nombre);
-          else if (m.tipo === 'listo') ok(m.lineas);
-          else mal(new Error(m.mensaje));
-        };
-        trabajadorTrad.onerror = (e) => mal(new Error(e.message || t('tradRed')));
-        trabajadorTrad.postMessage({ de, a, lineas: unicas });
-      });
-      unicas.forEach((u, i) => hechas.set(u, salida[i] || ''));
+    const grupos = {};
+    for (const u of unicas) {
+      const de = general === 'pt' ? 'pt' : idiomaDeTexto(u) || general;
+      (grupos[de] = grupos[de] || []).push(u);
+    }
+    for (const de in grupos) {
+      const a = destinoDe(de), nombre = { i: t(NOMBRE_IDIOMA[a]) };
+      avisoTrad('traduciendo', 0, nombre);
+      const salida = await traducirLineas(grupos[de], de, a, (p) => avisoTrad('traduciendo', p, nombre));
+      grupos[de].forEach((u, i) => hechas.set(u, salida[i] || ''));
+    }
+    // Las que quedaron casi iguales estaban en el otro idioma: traducirlas al revés
+    const malas = unicas.filter((u) => casiIgual(u, hechas.get(u)));
+    const porIdioma = {};
+    for (const u of malas) {
+      const de = grupos.en && grupos.en.includes(u) ? 'es' : 'en';
+      (porIdioma[de] = porIdioma[de] || []).push(u);
+    }
+    for (const de in porIdioma) {
+      const a = destinoDe(de), nombre = { i: t(NOMBRE_IDIOMA[a]) };
+      const salida = await traducirLineas(porIdioma[de], de, a, (p) => avisoTrad('traduciendo', p, nombre));
+      porIdioma[de].forEach((u, i) => { if (salida[i] && !casiIgual(u, salida[i])) hechas.set(u, salida[i]); });
     }
     // Sin el punto final que agregan los traductores si la línea original no lo tenía
     const pulir = (orig, tr) => (/[.!?…]$/.test(orig) ? tr : tr.replace(/\.$/, '')).trim();
-    c.traduccion = { firma, de, a, lineas: lineas.map((x) => pulir(x, hechas.get(x) || '')) };
+    c.traduccion = { v: VERSION_TRAD, firma, de: general, a: principal, lineas: lineas.map((x) => pulir(x, hechas.get(x) || '')) };
     tradEstado = '';
     bdHacer('canciones', 'readwrite', (st) => st.put(c)).catch(() => {});
   } catch (err) {
@@ -3905,7 +3939,7 @@ function subtituloHtml(idx) {
   const c = S.cancion;
   if (!verSubtitulo || !c) return '';
   const txt = c.traduccion && tradValida(c) ? c.traduccion.lineas[idx] : tradEnCurso === c.id ? '…' : '';
-  return txt ? `<em class="trad"${c.traduccion ? ` lang="${c.traduccion.a}"` : ''}>${txt.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</em>` : '';
+  return txt ? `<em class="trad">${txt.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</em>` : '';
 }
 function ponerSubtitulo(v) {
   verSubtitulo = !!v;

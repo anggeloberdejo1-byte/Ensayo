@@ -2745,9 +2745,13 @@ function apuntar(que) {
   guardarPref('bitacora', bitacora);
 }
 const instalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-async function informe() {
-  let espacio = '?';
+let espacio = '?';
+async function medirEspacio() {
   try { const e = await navigator.storage.estimate(); espacio = `${Math.round(e.usage / 1e6)} de ${Math.round(e.quota / 1e6)} MB`; } catch (e) {}
+}
+addEventListener('error', (e) => apuntar(`falla: ${e.message}`));
+addEventListener('unhandledrejection', (e) => apuntar(`falla: ${e.reason && e.reason.message || e.reason}`));
+function informe() {
   return [`Ensayo ${VERSION} · ${instalada ? 'instalada' : 'en el navegador'} · ${self.crossOriginIsolated ? 'varios núcleos' : 'un núcleo'} (${navigator.hardwareConcurrency || '?'}) · ${navigator.gpu ? 'con' : 'sin'} WebGPU · espacio ${espacio} · pantalla ${screen.width}×${screen.height}`,
     navigator.userAgent, ...bitacora].join('\n');
 }
@@ -2930,6 +2934,13 @@ async function bdBorrar(id) {
  * Canciones por separar: se guardan apenas las eliges, para que no se pierdan si la página
  * se recarga o si el teléfono cierra la app. Van en una base aparte de las canciones listas.
  * ===================================================================== */
+// Que nada se quede esperando para siempre: pasado el tiempo, da error
+function conTope(promesa, ms) {
+  let reloj;
+  const tope = new Promise((_, mal) => { reloj = setTimeout(() => mal(new Error('tardó demasiado')), ms); });
+  return Promise.race([promesa, tope]).finally(() => clearTimeout(reloj));
+}
+
 let bdColaPromesa = null;
 function bdCola() {
   if (!bdColaPromesa) {
@@ -2945,20 +2956,19 @@ function bdCola() {
   }
   return bdColaPromesa;
 }
-async function colaHacer(modo, fn, reintentar = true) {
+async function colaHacer(modo, fn, limite = 8000, reintentar = true) {
   try {
-    const db = await bdCola();
-    return await new Promise((ok, mal) => {
+    return await conTope(bdCola().then((db) => new Promise((ok, mal) => {
       const tx = db.transaction(['trabajos', 'archivos'], modo);
       const r = fn(tx.objectStore('trabajos'), tx.objectStore('archivos'));
       tx.oncomplete = () => ok(r && r.result);
       tx.onabort = tx.onerror = () => mal(tx.error || new Error('Sin espacio para guardar'));
-    });
+    })), limite);
   } catch (e) {
-    // El iPhone a veces corta la conexión con la base al volver a la app: se abre otra vez
+    // El iPhone a veces corta la conexión con la base al volver a la app, o no contesta: se abre otra vez
     if (!reintentar || e.name === 'QuotaExceededError') throw e;
     bdColaPromesa = null;
-    return colaHacer(modo, fn, false);
+    return colaHacer(modo, fn, limite, false);
   }
 }
 const datosCola = ({ id, titulo, nombre, tipo, estudio, salsa, textoLetra, creada, etapa, enMarcha, cerrada, cierres, error }) => ({ id, titulo, nombre, tipo, estudio, salsa, textoLetra, creada, etapa, enMarcha, cerrada, cierres, error });
@@ -2966,13 +2976,14 @@ async function colaGuardar(j) {
   try {
     // Se guarda el contenido, no el archivo: Safari no siempre deja guardar archivos, y el iPhone borra pronto su copia
     // temporal. Los muy grandes (videos) van como archivo para no llenar la memoria.
-    const contenido = j.archivo.size > 300e6 ? j.archivo : await j.archivo.arrayBuffer();
-    await colaHacer('readwrite', (datos, archivos) => { archivos.put(contenido, j.id); datos.put(datosCola(j)); });
+    const limite = 8000 + j.archivo.size / 10000;  // 8 s, más uno por cada 10 MB
+    const contenido = j.archivo.size > 300e6 ? j.archivo : await conTope(j.archivo.arrayBuffer(), limite);
+    await colaHacer('readwrite', (datos, archivos) => { archivos.put(contenido, j.id); datos.put(datosCola(j)); }, limite);
     j.guardada = true;
-  } catch (e) { apuntar(`no se pudo guardar la canción elegida (${e.name})`); }  // sin espacio: sigue, pero solo en memoria
+  } catch (e) { apuntar(`no se pudo guardar la canción elegida (${e.name}: ${e.message})`); }  // sigue, pero solo en memoria
 }
 const colaAnotar = (j) => (j.guardada ? colaHacer('readwrite', (datos) => { datos.put(datosCola(j)); }).catch(() => {}) : null);
-const colaArchivo = async (j) => new Blob([await colaHacer('readonly', (datos, archivos) => archivos.get(j.id))], { type: j.tipo });
+const colaArchivo = async (j) => new Blob([await colaHacer('readonly', (datos, archivos) => archivos.get(j.id), 30000)], { type: j.tipo });
 const colaQuitar = (id) => colaHacer('readwrite', (datos, archivos) => { datos.delete(id); archivos.delete(id); }).catch(() => {});
 
 /* =====================================================================
@@ -3093,11 +3104,11 @@ document.addEventListener('visibilitychange', () => {
 let avisoPausa = false;
 
 // Cuando entra un service worker nuevo (la primera visita) la página todavía no está aislada: se recarga una vez
-// para poder usar varios núcleos. Nunca con el selector de archivos abierto ni con canciones sin guardar:
-// antes se recargaba justo ahí y se perdía lo que estabas subiendo.
+// para poder usar varios núcleos. Nunca con el selector de archivos abierto, con canciones sin guardar ni a mitad de
+// algo: antes se recargaba justo ahí y se perdía lo que estabas subiendo.
 let selectorAbierto = false, faltaRecargar = false;
 function recargarSiSePuede() {
-  if (!faltaRecargar || self.crossOriginIsolated || selectorAbierto || trabajando || S.sonando || $('textoLetraInicio').value) return false;
+  if (!faltaRecargar || self.crossOriginIsolated || selectorAbierto || trabajando || letraEnCurso || $('textoLetraInicio').value || !$('reproductor').hidden) return false;
   if (trabajos.some((j) => !j.guardada || textoFalla(j))) return false;  // ni con un mensaje de error a la vista
   faltaRecargar = false;
   apuntar('se recargó para usar varios núcleos');
@@ -3128,7 +3139,8 @@ async function agregarArchivo(archivo) {
 function textoFalla(j) {
   if (j.error) return `${t('errorT')}: ${j.error}`;
   if (!j.cerrada) return '';
-  return t(j.cierres && EQUIPO !== 'compu' ? 'seCerroMemoria' : 'seCerro', { e: t(j.etapa) });
+  const memoria = j.cierres && EQUIPO !== 'compu' && j.etapa !== 'descargando';
+  return t(memoria ? 'seCerroMemoria' : 'seCerro', { e: t(j.etapa).replace(/ \(.*\)$/, '') });
 }
 
 function reintentar(j) {
@@ -3195,22 +3207,21 @@ async function leerAudio(archivo, nombre) {
   // Estos errores no se arreglan reintentando: hay que traer otro archivo
   const noSirve = (clave) => Object.assign(new Error(t(clave, { x: ext ? '.' + ext : '?' })), { sinRemedio: true });
   let datos;
-  try { datos = await archivo.arrayBuffer(); } catch (e) { throw noSirve('errNoLlego'); }
+  // Si está en la nube, el teléfono la baja aquí: se le da tiempo (2 minutos, más 20 s por MB)
+  try { datos = await conTope(archivo.arrayBuffer(), 120000 + archivo.size / 50); } catch (e) { throw noSirve('errNoLlego'); }
   if (!datos.byteLength) throw noSirve('errVacio');
   if (tieneCandado(datos)) throw noSirve('errProtegida');
   // Los videos del iPhone (.mov) son un mp4 con otra etiqueta, y Safari solo los lee con la de mp4
   const v = new DataView(datos);
   if (datos.byteLength > 12 && v.getUint32(4) === 0x66747970 && v.getUint32(8) === 0x71742020) v.setUint32(8, 0x6d703432);  // 'ftyp' 'qt  ' → 'mp42'
-  let reloj;
-  const tope = new Promise((_, mal) => { reloj = setTimeout(mal, 30000 + datos.byteLength / 1000); });  // 30 s, más 1 s por MB
   try {
     ctxLectura = new OfflineAudioContext(2, 44100, 44100);
-    return await Promise.race([ctxLectura.decodeAudioData(datos), tope]);
+    return await conTope(ctxLectura.decodeAudioData(datos), 30000 + datos.byteLength / 1000);  // 30 s, más uno por MB
   } catch (e) {
     const esAudio = /^(audio|video)\//.test(archivo.type) || /^(mp3|m4a|wav|aac|flac|aiff?|caf|og[ga]|opus|wma|amr|m4[bprv]|mp[24]|mov|mkv|webm|3gp)$/.test(ext);
     throw noSirve(esAudio ? 'errFormato' : 'errNoEsAudio');
   } finally {
-    clearTimeout(reloj); ctxLectura = null;
+    ctxLectura = null;
   }
 }
 
@@ -3397,8 +3408,9 @@ $('ytForm').onsubmit = (e) => { e.preventDefault(); $('ytPedido').blur(); ytBusc
  * y cámara y deja las canciones en gris. Con extensiones abre la app Archivos directo.
  * Android: con "audio/*" va directo a los audios y no pide permiso de cámara.
  * Computadora: sin filtro, para poder subir también videos. */
+$('ayudaSubir').ontoggle = medirEspacio;
 $('copiarInforme').onclick = async () => {
-  const texto = await informe();
+  const texto = informe();  // sin esperar nada antes: Safari solo deja copiar en el mismo toque
   try { await navigator.clipboard.writeText(texto); aviso(t('informeCopiado')); } catch (e) { prompt(t('copiarInforme'), texto); }
 };
 const zona = $('zona');

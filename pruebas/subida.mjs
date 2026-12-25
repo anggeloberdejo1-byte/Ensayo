@@ -132,12 +132,24 @@ const PRUEBAS = {
     const { p } = await abrir();
     await p.setInputFiles('#archivo', CANCION);
     await leida(p);
-    await p.evaluate(() => { window.guardarPref = () => {}; });  // un cierre de golpe no alcanza a anotar nada
+    // Iba separando, y un cierre de golpe no alcanza a anotar nada
+    await p.evaluate(async () => { if (typeof colaAnotar === 'function') { trabajos[0].etapa = 'separando'; await colaAnotar(trabajos[0]); } window.guardarPref = () => {}; });
     await recargar(p);
     await espera(700);
     const l = await lista(p);
     exige(/no le alcance la memoria/.test(l[0] || ''), l[0] || 'la lista quedó vacía y sin aviso');
   } },
+  'Si el equipo no deja guardar la canción, igual la separa': async ({ abrir }) => {
+    const { p } = await abrir();
+    await espera(300);
+    await p.clock.install();  // para no esperar de verdad los segundos que da la app
+    await p.evaluate(() => { bdColaPromesa = new Promise(() => {}); indexedDB.open = () => ({}); }).catch(() => { throw new Error('no guarda las canciones elegidas'); });
+    await p.setInputFiles('#archivo', CANCION);
+    await espera(300);
+    for (let i = 0; i < 3; i++) { await p.clock.fastForward(9000); await espera(150); }
+    const l = await lista(p);
+    exige(/Descargando|Preparando/.test(l[0] || ''), `se quedó en: ${l[0]}`);
+  },
   'Primera visita: elegir mientras la app se instala': async ({ abrir }) => {
     const { p, tocar } = await abrir({ instalar: true });
     const [selector] = await Promise.all([p.waitForEvent('filechooser', { timeout: 5000 }), tocar(p.getByText('Elegir archivo', { exact: true }))]);
@@ -231,7 +243,8 @@ const PRUEBAS = {
     await leida(p);
     await tocar(p.getByText('¿No puedes subir tu canción?'));
     await espera(300);
-    exige(await p.getByRole('button', { name: 'Copiar informe' }).isVisible(), 'no se ve el botón');
+    await tocar(p.getByRole('button', { name: 'Copiar informe' }));
+    await p.getByText('Informe copiado').waitFor({ timeout: 2000 }).catch(() => { throw new Error('no se copió'); });
     const texto = await p.evaluate(() => informe());
     exige(/eligió un archivo \.wav/.test(texto) && /leyó la canción/.test(texto) && /Ensayo v\d+/.test(texto), texto);
     exige(!/Mi canción/.test(texto), 'el informe lleva el nombre de la canción');
@@ -275,6 +288,7 @@ async function correr(equipo, nombre, consola) {
     const contexto = await navegadores.get(nav).newContext({ ...op, serviceWorkers: instalar ? 'allow' : 'block' });
     abiertos.push(contexto);
     contexto.setDefaultTimeout(10000);
+    if (nav === chromium) await contexto.grantPermissions(['clipboard-write']);  // el Chrome de verdad lo da solo con el toque
     for (const sitio of ['**://lrclib.net/**', '**://huggingface.co/**']) await contexto.route(sitio, (r) => r.abort());
     const p = await contexto.newPage();
     const anotar = (texto) => { if (!p.saliendo) consola.push(`${texto} (en «${nombre}»)`); };

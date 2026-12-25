@@ -245,19 +245,23 @@
   .letra-inicio[open] summary .flecha { transform: rotate(90deg); }
   .letra-inicio[open] > :not(summary) { animation: entrar .25s var(--suave); }
   .letra-inicio textarea { min-height: 120px; }
+  .ayuda-lista { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 12px; }
+  .ayuda-lista b { display: block; font-size: 14px; font-weight: 600; color: var(--parchment); }
+  .ayuda-lista span, .nota-informe { font-size: 13.5px; line-height: 1.45; color: var(--parchment-dim); }
+  .nota-informe { margin: 10px 0 14px; }
 
   .aviso { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--parchment-dim); margin: 14px 2px 0; text-align: left; }
   .aviso .icono { width: 16px; height: 16px; margin-top: 1px; }
 
   .columna-lista { min-width: 0; }
-  .titulo-lista { display: flex; align-items: baseline; justify-content: space-between; margin: 4px 4px 10px; }
+  .titulo-lista { display: flex; align-items: baseline; justify-content: space-between; margin: 4px 4px 10px; scroll-margin-top: calc(14px + env(safe-area-inset-top)); }
   .titulo-lista h2 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; margin: 0; }
   .lista { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .cancion {
     display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--linea);
     border-radius: 14px; padding: 12px 10px 12px 12px; box-shadow: var(--sombra-1);
-    animation: entrar .3s var(--suave) both;
   }
+  .cancion.nueva { animation: entrar .3s var(--suave) both; }
   .cancion-icono {
     width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0; display: grid; place-items: center;
     background: color-mix(in srgb, var(--brass) 14%, var(--surface)); color: var(--brass);
@@ -268,6 +272,7 @@
   .cancion .nombre { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cancion .sub { font-size: 13px; color: var(--parchment-dim); margin-top: 2px; font-variant-numeric: tabular-nums; }
   .cancion .boton { min-height: 40px; padding: 0 14px; }
+  .cancion .reintentar { margin-top: 10px; min-height: var(--toque); }
   .cancion .borrar { border-color: transparent; color: var(--parchment-dim); }
   .cancion .borrar:hover { color: var(--ember); background: color-mix(in srgb, var(--ember) 10%, transparent); }
   .barra { height: 6px; background: var(--relleno-2); border-radius: 3px; margin-top: 8px; overflow: hidden; }
@@ -1038,6 +1043,16 @@
             <label class="boton boton-archivo carga-letra izq"><svg class="icono" aria-hidden="true"><use href="#i-subir"/></svg><span data-i18n="cargarTxt">Cargar .txt o .lrc</span><input type="file" id="archivoLetraInicio" data-i18n-aria="cargarTxt" aria-label="Cargar .txt o .lrc"></label>
           </div>
         </details>
+        <details class="letra-inicio solo-tel" id="ayudaSubir">
+          <summary><svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg><span data-i18n="ayudaSubirT">¿No puedes subir tu canción?</span><svg class="icono flecha" aria-hidden="true"><use href="#i-flecha"/></svg></summary>
+          <ul class="ayuda-lista">
+            <li><b data-i18n="ayudaNadaT">No se abre nada</b><span data-i18n="ayudaNada">Cierra Ensayo del todo (desliza hacia arriba desde el borde de abajo y saca la app) y ábrela otra vez.</span></li>
+            <li class="solo-ios"><b data-i18n="ayudaMusicaT">Está en la app Música</b><span data-i18n="ayudaMusica">Apple no deja sacarla de ahí. Guarda el mp3, m4a o wav en la app Archivos: en WhatsApp, Drive o Correo toca Compartir y luego «Guardar en Archivos».</span></li>
+            <li><b data-i18n="ayudaGrisT">No aparece o sale en gris</b><span data-i18n="ayudaGris">Toca «Ver todos los archivos y videos».</span></li>
+          </ul>
+          <button class="boton" id="copiarInforme" type="button" data-i18n="copiarInforme">Copiar informe</button>
+          <p class="nota-informe" data-i18n="informeNota">Si sigue fallando, copia el informe y mándaselo a @anggelo.berdejo. Dice en qué paso falló; no lleva tus canciones ni sus nombres.</p>
+        </details>
         <details class="letra-inicio" id="buscarYT" hidden>
           <summary><svg class="icono" aria-hidden="true"><use href="#i-buscar"/></svg><span data-i18n="ytT">Buscar en YouTube</span><svg class="icono flecha" aria-hidden="true"><use href="#i-flecha"/></svg></summary>
           <form class="yt-fila" id="ytForm" role="search">
@@ -1052,7 +1067,7 @@
       </div>
     </div>
     <div class="columna-lista">
-      <div class="titulo-lista"><h2 data-i18n="tusCanciones">Tus canciones</h2></div>
+      <div class="titulo-lista" id="tusCanciones"><h2 data-i18n="tusCanciones">Tus canciones</h2></div>
       <div class="lista" id="lista"></div>
     </div>
   </section>
@@ -2555,7 +2570,21 @@ const TEXTOS = {
     vacio: 'Sube una canción y aquí aparecerá con sus pistas separadas, lista para ensayar.', vacioT: 'Tu biblioteca está vacía',
     elegir: 'Elegir archivo', tusCanciones: 'Tus canciones', atras5: 'Atrás 5 s', adelante5: 'Adelante 5 s', bajarTono: 'Bajar tono', subirTono: 'Subir tono', abrirBtn: 'Abrir', borrar: 'Borrar',
     borrarConfirma: '¿Borrar "{t}" y sus pistas?', lista: '{n} pistas · {d} · lista', errorT: 'Error',
-    noLeyo: 'No se pudo leer el archivo. Prueba con mp3, m4a o wav.', noAbrio: 'No se pudo abrir la canción',
+    noAbrio: 'No se pudo abrir la canción', quitar: 'Quitar', reintentar: 'Reintentar',
+    errNoLlego: 'El archivo no llegó completo. Si está en iCloud o Drive, descárgalo primero en tu equipo y súbelo otra vez.',
+    errVacio: 'El archivo está vacío. Si está en iCloud o Drive, descárgalo primero en tu equipo y súbelo otra vez.',
+    errProtegida: 'Esta canción está protegida (como las de Apple Music) y ninguna app la puede abrir. Usa una copia sin protección en mp3, m4a o wav.',
+    errFormato: 'No se pudo leer el archivo {x}: puede estar dañado, o este navegador no abre ese formato. Prueba con mp3, m4a o wav.',
+    errNoEsAudio: 'Este archivo ({x}) no es una canción. Sube un mp3, m4a, wav, aac o flac.',
+    errEspacio: 'No hay espacio en el equipo para guardar las pistas. Libera espacio y toca Reintentar.',
+    errMemoria: 'A este equipo no le alcanzó la memoria para separarla. Toca Reintentar o súbela en una computadora.',
+    errRed: 'Sin conexión para descargar el motor de separación. Revisa el internet y toca Reintentar.',
+    seCerro: 'Quedó a la mitad («{e}») porque la app se cerró o pasó a segundo plano. Tu canción está guardada: toca Reintentar y deja Ensayo en pantalla.',
+    seCerroMemoria: 'El teléfono cerró Ensayo mientras la separaba («{e}»). Lo más probable es que no le alcance la memoria. Tu canción está guardada: puedes reintentar o subirla en una computadora.',
+    ayudaSubirT: '¿No puedes subir tu canción?', ayudaNadaT: 'No se abre nada', ayudaNada: 'Cierra Ensayo del todo (desliza hacia arriba desde el borde de abajo y saca la app) y ábrela otra vez.',
+    ayudaMusicaT: 'Está en la app Música', ayudaMusica: 'Apple no deja sacarla de ahí. Guarda el mp3, m4a o wav en la app Archivos: en WhatsApp, Drive o Correo toca Compartir y luego «Guardar en Archivos».',
+    ayudaGrisT: 'No aparece o sale en gris', ayudaGris: 'Toca «Ver todos los archivos y videos».',
+    copiarInforme: 'Copiar informe', informeCopiado: 'Informe copiado', informeNota: 'Si sigue fallando, copia el informe y mándaselo a @anggelo.berdejo. Dice en qué paso falló; no lleva tus canciones ni sus nombres.',
     ytT: 'Buscar en YouTube', ytPh: 'Artista y canción', ytBuscar: 'Buscar', ytBuscando: 'Buscando…', ytUsar: 'Usar',
     ytNada: 'No encontré videos con esa búsqueda.', ytOficial: 'Oficial',
     ytSinMotor: 'Abre Descargador Pro en tu Mac para buscar y bajar canciones.',
@@ -2627,7 +2656,21 @@ const TEXTOS = {
     vacio: 'Upload a song and it will show up here with its stems separated, ready to practice.', vacioT: 'Your library is empty',
     elegir: 'Choose file', tusCanciones: 'Your songs', atras5: 'Back 5 s', adelante5: 'Forward 5 s', bajarTono: 'Key down', subirTono: 'Key up', abrirBtn: 'Open', borrar: 'Delete',
     borrarConfirma: 'Delete "{t}" and its stems?', lista: '{n} stems · {d} · ready', errorT: 'Error',
-    noLeyo: 'Could not read the file. Try mp3, m4a or wav.', noAbrio: 'Could not open the song',
+    noAbrio: 'Could not open the song', quitar: 'Remove', reintentar: 'Try again',
+    errNoLlego: 'The file did not arrive complete. If it is in iCloud or Drive, download it to your device first and upload it again.',
+    errVacio: 'The file is empty. If it is in iCloud or Drive, download it to your device first and upload it again.',
+    errProtegida: 'This song is protected (like the ones from Apple Music) and no app can open it. Use an unprotected mp3, m4a or wav copy.',
+    errFormato: 'Could not read the {x} file: it may be damaged, or this browser does not open that format. Try mp3, m4a or wav.',
+    errNoEsAudio: 'This file ({x}) is not a song. Upload an mp3, m4a, wav, aac or flac.',
+    errEspacio: 'There is no space on the device to save the stems. Free up some space and tap Try again.',
+    errMemoria: 'This device ran out of memory while splitting it. Tap Try again or upload it on a computer.',
+    errRed: 'No connection to download the splitting engine. Check the internet and tap Try again.',
+    seCerro: 'It stopped halfway (“{e}”) because the app was closed or went to the background. Your song is saved: tap Try again and keep Ensayo on screen.',
+    seCerroMemoria: 'The phone closed Ensayo while splitting it (“{e}”). Most likely it ran out of memory. Your song is saved: you can try again or upload it on a computer.',
+    ayudaSubirT: 'Can’t upload your song?', ayudaNadaT: 'Nothing opens', ayudaNada: 'Close Ensayo completely (swipe up from the bottom edge and flick the app away) and open it again.',
+    ayudaMusicaT: 'It is in the Music app', ayudaMusica: 'Apple does not let it out of there. Save the mp3, m4a or wav in the Files app: in WhatsApp, Drive or Mail tap Share and then “Save to Files”.',
+    ayudaGrisT: 'It does not show up or is greyed out', ayudaGris: 'Tap “Show all files and videos”.',
+    copiarInforme: 'Copy report', informeCopiado: 'Report copied', informeNota: 'If it still fails, copy the report and send it to @anggelo.berdejo. It says which step failed; it does not include your songs or their names.',
     ytT: 'Search YouTube', ytPh: 'Artist and song', ytBuscar: 'Search', ytBuscando: 'Searching…', ytUsar: 'Use',
     ytNada: 'No videos found for that search.', ytOficial: 'Official',
     ytSinMotor: 'Open Descargador Pro on your Mac to search and download songs.',
@@ -2687,6 +2730,26 @@ const TEXTOS = {
 function guardarPref(k, v) { try { localStorage.setItem('ensayo:' + k, JSON.stringify(v)); } catch (e) {} }
 function leerPref(k, def) {
   try { const v = localStorage.getItem('ensayo:' + k); return v === null ? def : JSON.parse(v); } catch (e) { return def; }
+}
+
+// Versión publicada: la misma que CACHE en sw.js
+const VERSION = 'v23';
+
+// Bitácora: qué pasó paso a paso, sin nombres de canciones. Se copia con "Copiar informe" para poder
+// arreglar fallas que solo salen en un teléfono de verdad.
+const bitacora = [].concat(leerPref('bitacora', []));
+function apuntar(que) {
+  const d = new Date(), dos = (n) => String(n).padStart(2, '0');
+  bitacora.push(`${dos(d.getDate())}/${dos(d.getMonth() + 1)} ${dos(d.getHours())}:${dos(d.getMinutes())}:${dos(d.getSeconds())} ${que}`);
+  bitacora.splice(0, bitacora.length - 80);
+  guardarPref('bitacora', bitacora);
+}
+const instalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+async function informe() {
+  let espacio = '?';
+  try { const e = await navigator.storage.estimate(); espacio = `${Math.round(e.usage / 1e6)} de ${Math.round(e.quota / 1e6)} MB`; } catch (e) {}
+  return [`Ensayo ${VERSION} · ${instalada ? 'instalada' : 'en el navegador'} · ${self.crossOriginIsolated ? 'varios núcleos' : 'un núcleo'} (${navigator.hardwareConcurrency || '?'}) · ${navigator.gpu ? 'con' : 'sin'} WebGPU · espacio ${espacio} · pantalla ${screen.width}×${screen.height}`,
+    navigator.userAgent, ...bitacora].join('\n');
 }
 
 let idioma = 'es';
@@ -2864,10 +2927,60 @@ async function bdBorrar(id) {
 }
 
 /* =====================================================================
+ * Canciones por separar: se guardan apenas las eliges, para que no se pierdan si la página
+ * se recarga o si el teléfono cierra la app. Van en una base aparte de las canciones listas.
+ * ===================================================================== */
+let bdColaPromesa = null;
+function bdCola() {
+  if (!bdColaPromesa) {
+    bdColaPromesa = new Promise((ok, mal) => {
+      const r = indexedDB.open('ensayo-cola', 1);
+      r.onupgradeneeded = () => {
+        r.result.createObjectStore('trabajos', { keyPath: 'id' });
+        r.result.createObjectStore('archivos');
+      };
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => mal(r.error);
+    });
+  }
+  return bdColaPromesa;
+}
+async function colaHacer(modo, fn, reintentar = true) {
+  try {
+    const db = await bdCola();
+    return await new Promise((ok, mal) => {
+      const tx = db.transaction(['trabajos', 'archivos'], modo);
+      const r = fn(tx.objectStore('trabajos'), tx.objectStore('archivos'));
+      tx.oncomplete = () => ok(r && r.result);
+      tx.onabort = tx.onerror = () => mal(tx.error || new Error('Sin espacio para guardar'));
+    });
+  } catch (e) {
+    // El iPhone a veces corta la conexión con la base al volver a la app: se abre otra vez
+    if (!reintentar || e.name === 'QuotaExceededError') throw e;
+    bdColaPromesa = null;
+    return colaHacer(modo, fn, false);
+  }
+}
+const datosCola = ({ id, titulo, nombre, tipo, estudio, salsa, textoLetra, creada, etapa, enMarcha, cerrada, cierres, error }) => ({ id, titulo, nombre, tipo, estudio, salsa, textoLetra, creada, etapa, enMarcha, cerrada, cierres, error });
+async function colaGuardar(j) {
+  try {
+    // Se guarda el contenido, no el archivo: Safari no siempre deja guardar archivos, y el iPhone borra pronto su copia
+    // temporal. Los muy grandes (videos) van como archivo para no llenar la memoria.
+    const contenido = j.archivo.size > 300e6 ? j.archivo : await j.archivo.arrayBuffer();
+    await colaHacer('readwrite', (datos, archivos) => { archivos.put(contenido, j.id); datos.put(datosCola(j)); });
+    j.guardada = true;
+  } catch (e) { apuntar(`no se pudo guardar la canción elegida (${e.name})`); }  // sin espacio: sigue, pero solo en memoria
+}
+const colaAnotar = (j) => (j.guardada ? colaHacer('readwrite', (datos) => { datos.put(datosCola(j)); }).catch(() => {}) : null);
+const colaArchivo = async (j) => new Blob([await colaHacer('readonly', (datos, archivos) => archivos.get(j.id))], { type: j.tipo });
+const colaQuitar = (id) => colaHacer('readwrite', (datos, archivos) => { datos.delete(id); archivos.delete(id); }).catch(() => {});
+
+/* =====================================================================
  * Biblioteca y cola de procesamiento
  * ===================================================================== */
 let canciones = [];
-const trabajos = [];  // { id, titulo, archivo, etapa, progreso, motor, error }
+// { id, titulo, nombre, archivo, etapa, progreso, motor, error, sinRemedio, guardada, enMarcha, cerrada, cierres }
+const trabajos = [];
 let trabajando = false;
 let separador = null;
 
@@ -2880,31 +2993,59 @@ async function cargarLista() {
 // Ícono SVG del juego de símbolos del documento
 const ic = (n) => `<svg class="icono" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 
+// Cada canción de la lista; solo se anima la primera vez que sale
+const yaPintadas = new Set();
+function tarjeta(id) {
+  const el = document.createElement('div');
+  el.className = yaPintadas.has(id) ? 'cancion' : 'cancion nueva';
+  yaPintadas.add(id);
+  return el;
+}
+
+// Solo el texto y la barra de la que se está separando. Se llama muchas veces por segundo mientras baja el modelo:
+// si se vuelve a crear toda la lista, no se alcanza a ver nada y se pierden los toques en los botones.
+function pintarAvance(j) {
+  if (!j.el || !j.el.isConnected || textoFalla(j)) { pintarLista(); return; }
+  const motor = j.motor ? ` · ${t(j.motor === 'webgpu' ? 'conGpu' : 'sinGpu')}` : '';
+  // El porcentaje solo sale en las etapas que lo saben de verdad (descargar y separar)
+  j.el.querySelector('.sub').textContent = `${t(j.etapa)}…${j.progreso ? ` ${Math.round(j.progreso * 100)}%` : ''}${motor}${tiempoTrabajo(j)}`;
+  j.el.querySelector('.barra i').style.width = `${(j.progreso || 0) * 100}%`;
+}
+
 function pintarLista() {
   const lista = $('lista');
   lista.innerHTML = '';
   if (!canciones.length && !trabajos.length) { lista.innerHTML = `<div class="vacio"><div class="vacio-icono">${ic('musica')}</div><b>${t('vacioT')}</b><span>${t('vacio')}</span></div>`; return; }
   for (const j of trabajos) {
-    const el = document.createElement('div');
-    el.className = 'cancion';
-    const extra = (j.motor ? ` · ${t(j.motor === 'webgpu' ? 'conGpu' : 'sinGpu')}` : '') + tiempoTrabajo(j);
+    const el = j.el = tarjeta(j.id);
+    const falla = textoFalla(j), espera = !falla && !j.inicio;
     el.innerHTML = `
-      <div class="cancion-icono ${j.error ? '' : 'trabajando'}">${ic(j.error ? 'alerta' : 'cargador')}</div>
+      <div class="cancion-icono ${falla ? '' : 'trabajando'}">${ic(falla ? 'alerta' : 'cargador')}</div>
       <div class="t">
         <div class="nombre"></div>
-        <div class="sub ${j.error ? 'err' : ''}"></div>
-        ${j.error ? '' : `<div class="barra"><i style="width:${(j.progreso || 0) * 100}%"></i></div>`}
+        <div class="sub ${falla ? 'err' : ''}"></div>
+        ${falla ? '' : '<div class="barra"><i></i></div>'}
       </div>
-      ${j.error ? `<button class="chip icono-btn borrar" type="button" aria-label="${t('borrar')}">${ic('cerrar')}</button>` : ''}`;
+      ${falla || espera ? `<button class="chip icono-btn borrar" type="button">${ic('cerrar')}</button>` : ''}`;
     el.querySelector('.nombre').textContent = j.titulo;
-    el.querySelector('.sub').textContent = j.error ? `${t('errorT')}: ${j.error}` : `${t(j.etapa)}… ${Math.round((j.progreso || 0) * 100)}%${extra}`;
-    if (!j.error && j.inicio) el.querySelector('.t').insertAdjacentHTML('beforeend', `<div class="sub">${t('mantenAbierta')}</div>`);
-    if (j.error) el.querySelector('.borrar').onclick = () => { trabajos.splice(trabajos.indexOf(j), 1); pintarLista(); };
+    if (falla) el.querySelector('.sub').textContent = falla;
+    if (!falla && j.inicio) el.querySelector('.t').insertAdjacentHTML('beforeend', `<div class="sub">${t('mantenAbierta')}</div>`);
+    if (falla && !j.sinRemedio) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'boton reintentar'; b.textContent = t('reintentar');
+      b.onclick = () => reintentar(j);
+      el.querySelector('.t').appendChild(b);
+    }
+    const quitar = el.querySelector('.borrar');
+    if (quitar) {
+      quitar.setAttribute('aria-label', `${t('quitar')}: ${j.titulo}`);
+      quitar.onclick = () => { trabajos.splice(trabajos.indexOf(j), 1); colaQuitar(j.id); pintarLista(); };
+    }
     lista.appendChild(el);
+    if (!falla) pintarAvance(j);
   }
   for (const c of canciones) {
-    const el = document.createElement('div');
-    el.className = 'cancion';
+    const el = tarjeta(c.id);
     el.innerHTML = `
       <div class="cancion-icono">${ic('musica')}</div>
       <div class="t"><div class="nombre"></div><div class="sub"></div></div>
@@ -2937,8 +3078,13 @@ function tiempoTrabajo(j) {
   }
   return txt;
 }
-setInterval(() => { if (trabajos.some((j) => !j.error && j.inicio)) pintarLista(); }, 5000);
+setInterval(() => { const j = trabajando && trabajos.find((x) => x.enMarcha); if (j) pintarAvance(j); }, 5000);
+// Al cerrar o recargar normal, la página avisa que se oculta; si el teléfono la mata estando en pantalla, no alcanza
+const estabaOculta = leerPref('oculta', true);
+guardarPref('oculta', document.hidden);
 document.addEventListener('visibilitychange', () => {
+  guardarPref('oculta', document.hidden);
+  if (trabajando) apuntar(document.hidden ? 'pasó a segundo plano' : 'volvió a la pantalla');
   // Si se oculta la app mientras separa, el teléfono la pausa: avisarlo al volver
   if (document.hidden && trabajando) avisoPausa = true;
   if (!document.hidden && (trabajando || S.sonando)) mantenerPantalla(); // el teléfono la suelta al salir de la app
@@ -2946,43 +3092,159 @@ document.addEventListener('visibilitychange', () => {
 });
 let avisoPausa = false;
 
-function agregarArchivo(archivo) {
+// Cuando entra un service worker nuevo (la primera visita) la página todavía no está aislada: se recarga una vez
+// para poder usar varios núcleos. Nunca con el selector de archivos abierto ni con canciones sin guardar:
+// antes se recargaba justo ahí y se perdía lo que estabas subiendo.
+let selectorAbierto = false, faltaRecargar = false;
+function recargarSiSePuede() {
+  if (!faltaRecargar || self.crossOriginIsolated || selectorAbierto || trabajando || S.sonando || $('textoLetraInicio').value) return false;
+  if (trabajos.some((j) => !j.guardada || textoFalla(j))) return false;  // ni con un mensaje de error a la vista
+  faltaRecargar = false;
+  apuntar('se recargó para usar varios núcleos');
+  location.reload();
+  return true;
+}
+
+const extension = (nombre) => (/\.([a-z0-9]{1,5})$/i.exec(nombre) || ['', ''])[1].toLowerCase();
+
+let turnoGuardar = Promise.resolve();
+async function agregarArchivo(archivo) {
   const textoLetra = $('textoLetraInicio').value.trim();
   $('textoLetraInicio').value = '';
-  trabajos.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), titulo: archivo.name.replace(/\.[^.]+$/, ''), archivo, estudio: modo !== 'rapido', salsa: modo === 'salsa', textoLetra, etapa: 'enCola', progreso: 0 });
+  const nombre = archivo.name || '';
+  const j = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), titulo: nombre.replace(/\.[^.]+$/, ''), nombre, tipo: archivo.type, archivo, estudio: modo !== 'rapido', salsa: modo === 'salsa', textoLetra, creada: trabajos.reduce((u, x) => Math.max(u, x.creada + 1), Date.now()), etapa: 'enCola', progreso: 0, enMarcha: false, cerrada: false, cierres: 0, error: '', guardando: true };
+  trabajos.push(j);
+  pintarLista();
+  apuntar(`eligió un archivo .${extension(nombre)} de ${(archivo.size / 1e6).toFixed(1)} MB (${archivo.type || 'sin tipo'})`);
+  turnoGuardar = turnoGuardar.then(() => colaGuardar(j));  // de a una, para no llenar la memoria del teléfono
+  await turnoGuardar;
+  j.guardando = false;
+  if (!trabajos.includes(j)) colaQuitar(j.id);  // la quitaron mientras se guardaba
+  procesarCola();
+}
+
+// Qué decir de una canción que no terminó: el error, o que la app se cerró a la mitad.
+// Si se cerró sola estando en pantalla (cierres), casi siempre es que al teléfono no le alcanzó la memoria.
+function textoFalla(j) {
+  if (j.error) return `${t('errorT')}: ${j.error}`;
+  if (!j.cerrada) return '';
+  return t(j.cierres && EQUIPO !== 'compu' ? 'seCerroMemoria' : 'seCerro', { e: t(j.etapa) });
+}
+
+function reintentar(j) {
+  Object.assign(j, { error: '', cerrada: false, etapa: 'enCola', progreso: 0, inicio: 0, motor: '' });
+  apuntar('tocó reintentar');
   pintarLista();
   procesarCola();
 }
 
+// Al abrir la app: seguir con lo que quedó pendiente. Lo que estaba a la mitad no arranca solo,
+// porque si el teléfono la cerró por falta de memoria se cerraría otra vez sin parar.
+function retomarCola() {
+  const seguir = async () => {
+    let guardados = [];
+    try { guardados = await colaHacer('readonly', (datos) => datos.getAll()); } catch (e) { return; }
+    const listas = new Set((await bdTodas().catch(() => [])).map((c) => c.id));
+    for (const g of guardados.sort((a, b) => a.creada - b.creada)) {
+      if (listas.has(g.id)) { colaQuitar(g.id); continue; }  // alcanzó a terminar
+      if (trabajos.some((x) => x.id === g.id)) continue;
+      const j = { ...g, guardada: true, progreso: 0 };
+      if (j.enMarcha) {
+        j.enMarcha = false; j.cerrada = true;
+        j.cierres = estabaOculta ? 0 : j.cierres + 1;
+        apuntar(`quedó a la mitad, iba en: ${t(j.etapa)} (${estabaOculta ? 'la app se cerró o estaba en segundo plano' : 'se cerró sola estando en pantalla'})`);
+        colaAnotar(j);
+      }
+      if (!j.cerrada && !j.error) j.etapa = 'enCola';
+      trabajos.push(j);
+    }
+    pintarLista();
+    procesarCola();
+  };
+  // Una sola ventana atiende la cola: si hay dos abiertas, la segunda espera a que se cierre la primera
+  if (!navigator.locks) { seguir(); return; }
+  navigator.locks.request('ensayo-cola', () => { seguir(); return new Promise(() => {}); }).catch(seguir);
+}
+
+/* ---------- Leer la canción ---------- */
+// Los .m4a, .mp4 y .mov son cajas dentro de cajas. Si la del audio dice "drms" (Apple Music), "enca" o "aavd"
+// (Audible) viene con candado: hay que avisarlo antes, porque Safari se queda leyéndola para siempre.
+function tieneCandado(datos) {
+  const v = new DataView(datos), n = datos.byteLength;
+  const texto = (p) => String.fromCharCode(v.getUint8(p), v.getUint8(p + 1), v.getUint8(p + 2), v.getUint8(p + 3));
+  if (n < 16 || texto(4) !== 'ftyp') return false;
+  for (let p = 0; p + 16 <= n;) {
+    let largo = v.getUint32(p);
+    if (largo === 1) largo = v.getUint32(p + 8) * 4294967296 + v.getUint32(p + 12);
+    if (largo === 0) largo = n - p;
+    if (largo < 8) return false;
+    if (texto(p + 4) === 'moov') {
+      for (let i = p + 8, fin = Math.min(n, p + largo) - 20; i < fin; i++) {
+        if (v.getUint8(i) === 0x73 && texto(i) === 'stsd' && ['drms', 'enca', 'aavd'].includes(texto(i + 16))) return true;
+      }
+      return false;
+    }
+    p += largo;
+  }
+  return false;
+}
+
+let ctxLectura = null;  // con referencia fija: si no, Safari puede olvidar la lectura a la mitad
+async function leerAudio(archivo, nombre) {
+  const ext = extension(nombre);
+  // Estos errores no se arreglan reintentando: hay que traer otro archivo
+  const noSirve = (clave) => Object.assign(new Error(t(clave, { x: ext ? '.' + ext : '?' })), { sinRemedio: true });
+  let datos;
+  try { datos = await archivo.arrayBuffer(); } catch (e) { throw noSirve('errNoLlego'); }
+  if (!datos.byteLength) throw noSirve('errVacio');
+  if (tieneCandado(datos)) throw noSirve('errProtegida');
+  // Los videos del iPhone (.mov) son un mp4 con otra etiqueta, y Safari solo los lee con la de mp4
+  const v = new DataView(datos);
+  if (datos.byteLength > 12 && v.getUint32(4) === 0x66747970 && v.getUint32(8) === 0x71742020) v.setUint32(8, 0x6d703432);  // 'ftyp' 'qt  ' → 'mp42'
+  let reloj;
+  const tope = new Promise((_, mal) => { reloj = setTimeout(mal, 30000 + datos.byteLength / 1000); });  // 30 s, más 1 s por MB
+  try {
+    ctxLectura = new OfflineAudioContext(2, 44100, 44100);
+    return await Promise.race([ctxLectura.decodeAudioData(datos), tope]);
+  } catch (e) {
+    const esAudio = /^(audio|video)\//.test(archivo.type) || /^(mp3|m4a|wav|aac|flac|aiff?|caf|og[ga]|opus|wma|amr|m4[bprv]|mp[24]|mov|mkv|webm|3gp)$/.test(ext);
+    throw noSirve(esAudio ? 'errFormato' : 'errNoEsAudio');
+  } finally {
+    clearTimeout(reloj); ctxLectura = null;
+  }
+}
+
 async function procesarCola() {
   if (trabajando) return;
-  const j = trabajos.find((x) => !x.error);
+  // Si falta recargar la página, primero se terminan de guardar todas las canciones elegidas
+  if (faltaRecargar && trabajos.some((x) => x.guardando)) return;
+  if (recargarSiSePuede()) return;
+  const j = trabajos.find((x) => !textoFalla(x) && !x.guardando);
   if (!j) return;
   trabajando = true;
   mantenerPantalla();
   j.inicio = Date.now();
   try {
-    j.etapa = 'leyendo'; j.inicioEtapa = Date.now(); pintarLista();
+    j.etapa = 'leyendo'; j.inicioEtapa = Date.now(); j.enMarcha = true; pintarLista();
+    await colaAnotar(j);  // si el teléfono cierra la app de aquí en adelante, al volver se sabe
     // Decodificar a 44.1 kHz (el navegador convierte la frecuencia si hace falta)
-    let audio;
-    try {
-      const ctx = new OfflineAudioContext(2, 44100, 44100);
-      audio = await ctx.decodeAudioData(await j.archivo.arrayBuffer());
-    } catch (e) {
-      throw new Error(t('noLeyo'));
-    }
+    let audio = await leerAudio(j.archivo || await colaArchivo(j), j.nombre);
+    apuntar(`leyó la canción: ${fmt(audio.duration)}`);
     const izquierda = new Float32Array(audio.getChannelData(0));
     const derecha = audio.numberOfChannels > 1 ? new Float32Array(audio.getChannelData(1)) : new Float32Array(izquierda);
     audio = null;
-    j.archivo = null;
+    if (j.guardada) j.archivo = null;
+    j.etapa = 'preparando'; j.inicioEtapa = Date.now(); pintarAvance(j); colaAnotar(j);
 
     if (!separador) separador = new Worker(URL.createObjectURL(new Blob([$('codigoSeparador').textContent], { type: 'text/javascript' })));
     const r = await new Promise((ok, mal) => {
       separador.onmessage = (e) => {
         const m = e.data;
         if (m.tipo === 'progreso') {
-          if (m.etapa !== j.etapa) j.inicioEtapa = Date.now();
-          j.etapa = m.etapa; j.progreso = m.progreso; if (m.motor) j.motor = m.motor; pintarLista();
+          const cambio = m.etapa !== j.etapa;
+          if (cambio) j.inicioEtapa = Date.now();
+          j.etapa = m.etapa; j.progreso = m.progreso; if (m.motor) j.motor = m.motor; pintarAvance(j);
+          if (cambio) { colaAnotar(j); apuntar(t(j.etapa) + (j.motor ? ` (${j.motor})` : '')); }
         }
         else if (m.tipo === 'listo') ok(m);
         else if (m.tipo === 'error') mal(new Error(m.mensaje));
@@ -2992,20 +3254,36 @@ async function procesarCola() {
     });
     const cancion = { id: j.id, titulo: j.titulo, creada: Date.now(), duracion: r.analisis.duration, analisis: r.analisis, segundos: r.segundos, motor: r.motor, estudio: j.estudio, salsa: !!j.salsa, textoLetra: j.textoLetra || '' };
     await bdGuardar(cancion, r.pistas);
+    colaQuitar(j.id);
+    apuntar(`lista en ${Math.round((Date.now() - j.inicio) / 1000)} s`);
     // La letra se busca sola (en internet, o la escucha la IA); si la pegaste, se usa la tuya
     sacarLetra(cancion);
     trabajos.splice(trabajos.indexOf(j), 1);
     await cargarLista();
     pintarEstadoModelo();
   } catch (err) {
-    j.error = err.message;
+    j.error = err.sinRemedio ? err.message : motivoFalla(err);
+    j.sinRemedio = !!err.sinRemedio; j.enMarcha = false;
+    apuntar(`error en ${t(j.etapa)}: ${err.name} ${err.message}`);
+    // Se anota un momento después: al cerrar o recargar, el navegador corta las descargas y eso también llega aquí como
+    // error. Si la página se está yendo, esto no alcanza a correr y al volver sale que quedó a la mitad.
+    if (j.sinRemedio) colaQuitar(j.id); else setTimeout(() => colaAnotar(j), 1000);
     // Si el separador falló, se crea uno nuevo para la próxima canción
     if (separador) { separador.terminate(); separador = null; }
     pintarLista();
   }
   trabajando = false;
-  if (!trabajos.some((x) => !x.error) && !S.sonando) soltarPantalla();
+  if (!trabajos.some((x) => !textoFalla(x)) && !S.sonando) soltarPantalla();
   procesarCola();
+}
+
+// Los errores que suelta el navegador vienen en inglés técnico: decir qué hacer
+function motivoFalla(err) {
+  const m = `${err.name} ${err.message}`;
+  if (/quota|espacio|too large/i.test(m)) return t('errEspacio');
+  if (/RangeError|bad_alloc|out of memory|allocat|\bmemory\b/i.test(m)) return t('errMemoria');
+  if (!navigator.onLine || /importScripts|NetworkError|Failed to fetch|Load failed|Script error/i.test(m)) return t('errRed');
+  return err.message;
 }
 
 document.querySelectorAll('#modos button').forEach((b) => b.onclick = () => {
@@ -3119,11 +3397,24 @@ $('ytForm').onsubmit = (e) => { e.preventDefault(); $('ytPedido').blur(); ytBusc
  * y cámara y deja las canciones en gris. Con extensiones abre la app Archivos directo.
  * Android: con "audio/*" va directo a los audios y no pide permiso de cámara.
  * Computadora: sin filtro, para poder subir también videos. */
+$('copiarInforme').onclick = async () => {
+  const texto = await informe();
+  try { await navigator.clipboard.writeText(texto); aviso(t('informeCopiado')); } catch (e) { prompt(t('copiarInforme'), texto); }
+};
 const zona = $('zona');
 if (EQUIPO === 'ios') $('archivo').accept = '.mp3,.m4a,.wav,.aac,.flac,.aif,.aiff';
 if (EQUIPO === 'android') $('archivo').accept = 'audio/*,.mp3,.wav,.m4a,.aac,.flac';
 for (const campo of [$('archivo'), $('archivoTodos')]) {
-  campo.onchange = () => { const elegidos = [...campo.files]; campo.value = ''; elegidos.forEach(agregarArchivo); };
+  campo.onclick = () => { selectorAbierto = true; apuntar(campo.id === 'archivo' ? 'tocó elegir archivo' : 'tocó ver todos los archivos'); };
+  campo.onchange = () => {
+    selectorAbierto = false;
+    const elegidos = [...campo.files];
+    campo.value = '';
+    elegidos.forEach((f) => agregarArchivo(f));
+    // En el teléfono la lista queda más abajo de lo que cabe en pantalla: mostrar que la canción sí llegó
+    if (elegidos.length && matchMedia('(max-width: 860px)').matches) $('tusCanciones').scrollIntoView({ behavior: sinMovimiento.matches ? 'auto' : 'smooth', block: 'start' });
+  };
+  campo.addEventListener('cancel', () => { selectorAbierto = false; apuntar('cerró los archivos sin elegir'); recargarSiSePuede(); });
 }
 zona.ondragover = (e) => { e.preventDefault(); zona.classList.add('over'); };
 zona.ondragleave = () => zona.classList.remove('over');
@@ -6079,7 +6370,9 @@ modo = ['estudio', 'salsa'].includes(leerPref('modo', 'rapido')) ? leerPref('mod
 document.querySelectorAll('#modos button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.modo === modo ? 'true' : 'false'));
 aplicarTema(leerPref('tema', 'calido'));
 aplicarIdioma(leerPref('idioma', 'es'));
+apuntar(`abrió Ensayo ${VERSION}`);
 cargarLista();
+retomarCola();
 // Buscar en YouTube: se activa una vez entrando con ?descargador y queda guardado.
 if (new URLSearchParams(location.search).has('descargador')) {
   guardarPref('descargador', true);
@@ -6111,11 +6404,7 @@ if (inicial) {
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
-  // Cuando entra un service worker nuevo (primera visita o versión nueva) la página
-  // todavía no está aislada: se recarga una vez para poder usar varios núcleos
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!self.crossOriginIsolated && !trabajos.length && !S.sonando) location.reload();
-  });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { faltaRecargar = true; recargarSiSePuede(); });
 }
 </script>
 </body>

@@ -7,9 +7,9 @@
  *
  * IMPORTANTE: cada vez que actualices index.html, sube también el número de
  * versión de CACHE (v1 -> v2 ...) para que los usuarios reciban la versión
- * nueva en vez de la vieja cacheada.
+ * nueva en vez de la vieja cacheada, y la de VERSION en index.html.
  */
-const CACHE = "ensayo-v22";
+const CACHE = "ensayo-v23";
 const ARCHIVOS = [
   "./",
   "./index.html",

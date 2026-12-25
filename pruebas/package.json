@@ -1,0 +1,8 @@
+{
+  "name": "pruebas-ensayo",
+  "private": true,
+  "type": "module",
+  "description": "Pruebas automáticas de Ensayo en Safari (WebKit) y Chrome, con teléfonos simulados",
+  "scripts": { "test": "node subida.mjs" },
+  "devDependencies": { "playwright": "^1.66.1" }
+}

@@ -42,9 +42,10 @@ Todo pasa en tu equipo: la canción no se sube a ningún servidor. Los modelos d
 | `sello.webp` | Sello "By Anggelo Berdejo" |
 | `manifest.json`, `sw.js`, íconos | Para instalarla como app y usarla sin internet |
 | `herramientas/` | Scripts para volver a exportar el modelo desde PyTorch |
+| `pruebas/` | Pruebas automáticas de subir canciones en iPhone, Android y Mac simulados (`npm install`, `npx playwright install webkit chromium`, `npm test`) |
 | `escritorio/` | Versión de escritorio con servidor Python (también separa en 6 pistas) |
 
-Cada vez que se actualice `index.html`, hay que subir la versión del caché en `sw.js` (`ensayo-v1` → `ensayo-v2`…).
+Cada vez que se actualice `index.html`, hay que subir la versión del caché en `sw.js` (`ensayo-v1` → `ensayo-v2`…) y poner la misma en `VERSION`, dentro de `index.html`.
 
 ## Limitaciones
 

@@ -203,12 +203,24 @@
   .abrir-titulo { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; color: var(--parchment); line-height: 1.15; }
   .abrir-sub { font-size: 14px; color: var(--parchment-dim); }
 
-  /* Botón de archivo: el campo real va encima, transparente, para que en iPhone se toque directo */
+  /* El campo de archivo real va encima, transparente: así el dedo lo toca directo, sin código de por medio
+     (en iPhone abrirlo por código falla más). El de la canción cubre toda la zona de subir. */
   .boton-archivo { position: relative; overflow: hidden; margin: 12px 0 4px; }
-  .boton-archivo input[type=file] {
+  .boton-archivo input[type=file], .abrir-campo {
     position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 100px;
   }
-  .boton-archivo.grande { min-height: 50px; padding: 0 26px; font-size: 16px; border-radius: 14px; }
+  .abrir-campo { z-index: 1; }
+  .abrir-boton { min-height: 50px; padding: 0 26px; margin: 12px 0 4px; font-size: 16px; border-radius: 14px; }
+  .abrir-campo:hover ~ .abrir-boton { filter: brightness(1.07); }
+  .abrir-campo:active ~ .abrir-boton { filter: brightness(.94); transform: scale(.96); }
+  .abrir-campo:focus-visible ~ .abrir-boton { outline: 2px solid var(--focus); outline-offset: 2px; }
+  /* Segunda opción, solo en teléfonos: sin filtro de formatos */
+  .ver-todos {
+    z-index: 2; display: inline-flex; align-items: center; min-height: var(--toque); margin: 2px 0 -8px; padding: 0 14px; border-radius: 12px;
+    font-size: 14px; font-weight: 600; color: var(--parchment-dim); text-decoration: underline; text-underline-offset: 3px;
+  }
+  /* Cosas que solo salen en teléfonos (data-equipo lo pone el código al abrir) */
+  body:not([data-equipo="ios"], [data-equipo="android"]) .solo-tel, body:not([data-equipo="ios"]) .solo-ios { display: none; }
   .carga-letra { min-width: 0; }
 
   .cuerpo-subir { padding: 18px; }
@@ -995,12 +1007,14 @@
   <section id="biblioteca">
     <div class="panel subir">
       <div class="abrir" id="zona">
+        <input type="file" id="archivo" class="abrir-campo" multiple data-i18n-aria="abrir" aria-label="Subir canción">
         <div class="abrir-icono" aria-hidden="true"><svg class="icono"><use href="#i-subir"/></svg></div>
         <span class="abrir-titulo" id="zonaTitulo" data-i18n="abrir">Subir canción</span>
-        <span class="abrir-sub" data-i18n="abrirSub">o arrástrala aquí · mp3, m4a, wav, flac o video</span>
-        <span class="boton principal boton-archivo grande">
-          <span data-i18n="elegir">Elegir archivo</span>
-          <input type="file" id="archivo" multiple data-i18n-aria="abrir" aria-label="Subir canción">
+        <span class="abrir-sub" id="zonaSub" data-i18n="abrirSub">o arrástrala aquí · mp3, m4a, wav, flac o video</span>
+        <span class="boton principal abrir-boton" aria-hidden="true" data-i18n="elegir">Elegir archivo</span>
+        <span class="boton-archivo ver-todos solo-tel">
+          <span aria-hidden="true" data-i18n="verTodos">Ver todos los archivos y videos</span>
+          <input type="file" id="archivoTodos" multiple data-i18n-aria="verTodos" aria-label="Ver todos los archivos y videos">
         </span>
       </div>
       <div class="cuerpo-subir">
@@ -2532,6 +2546,7 @@ const TEXTOS = {
     modeloNo: 'Todavía no se descarga ninguno. Se descargan solos la primera vez que separas una canción.',
     borrarModelo: 'Borrar modelos descargados', mRapido: 'rápido', mEstudio: 'estudio', mBateria: 'batería', modeloBorrado: 'Modelo borrado.',
     abrir: 'Subir canción', abrirSub: 'o arrástrala aquí · mp3, m4a, wav, flac o video', subiendo: 'Leyendo',
+    abrirSubIos: 'Desde la app Archivos · mp3, m4a, wav, aac o flac', abrirSubTel: 'mp3, m4a, wav, aac o flac', verTodos: 'Ver todos los archivos y videos',
     aviso: 'Todo pasa en tu equipo: la canción no se sube a ningún servidor. La primera vez descarga los modelos de IA (90 MB el rápido, 230 MB el de estudio) y quedan guardados.',
     separarEn: 'Separar en', modoRapido: 'Rápido', pistas4: '4 pistas', pistas9: '9 pistas', pistas8: '8 pistas', modoRapidoSub: 'Voz, batería, bajo y otros',
     modoEstudio: 'Estudio', modoEstudioSub: 'Voz, bombo, redoblante, toms, platillos, bajo, guitarra, piano y otros',
@@ -2603,6 +2618,7 @@ const TEXTOS = {
     modeloNo: 'None downloaded yet. They download the first time you split a song.',
     borrarModelo: 'Delete downloaded models', mRapido: 'fast', mEstudio: 'studio', mBateria: 'drums', modeloBorrado: 'Model deleted.',
     abrir: 'Upload a song', abrirSub: 'or drop it here · mp3, m4a, wav, flac or video', subiendo: 'Reading',
+    abrirSubIos: 'From the Files app · mp3, m4a, wav, aac or flac', abrirSubTel: 'mp3, m4a, wav, aac or flac', verTodos: 'Show all files and videos',
     aviso: 'Everything happens on your device: the song is never uploaded. The first time it downloads the AI models (90 MB for fast, 230 MB for studio) and keeps them.',
     separarEn: 'Split into', modoRapido: 'Fast', pistas4: '4 stems', pistas9: '9 stems', pistas8: '8 stems', modoRapidoSub: 'Vocals, drums, bass and other',
     modoEstudio: 'Studio', modoEstudioSub: 'Vocals, kick, snare, toms, cymbals, bass, guitar, piano and other',
@@ -2793,6 +2809,12 @@ const COLOR_SECCION = ['--brass', '--ember', '--verdigris', '--rust', '--focus',
 const ORDEN_PISTAS = ['vocals', 'drums', 'congas', 'kick', 'snare', 'toms', 'cymbals', 'campana', 'bass', 'guitar', 'piano', 'other'];
 const ARCHIVOS_MODELO = { mRapido: ['models/htdemucs.onnx'], mEstudio: ['models/htdemucs_6s.onnx'], mBateria: ['models/bateria.onnx.1', 'models/bateria.onnx.2'] };
 let modo = 'rapido';
+
+// Teléfono o computadora (el iPad se presenta como Mac, pero con pantalla táctil)
+const EQUIPO = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'ios'
+  : /Android/.test(navigator.userAgent) ? 'android' : 'compu';
+document.body.dataset.equipo = EQUIPO;
+if (EQUIPO !== 'compu') $('zonaSub').dataset.i18n = EQUIPO === 'ios' ? 'abrirSubIos' : 'abrirSubTel';
 
 const S = {
   cancion: null, a: null, pistas: [], sonando: false, tiempo: 0, dur: 0,
@@ -3092,9 +3114,17 @@ async function ytUsar(r) {
 
 $('ytForm').onsubmit = (e) => { e.preventDefault(); $('ytPedido').blur(); ytBuscar(); };
 
+/* ---------- Elegir la canción ----------
+ * iPhone: la lista lleva solo extensiones. Safari traduce "audio/*" como si fuera video: abre un menú de fotos
+ * y cámara y deja las canciones en gris. Con extensiones abre la app Archivos directo.
+ * Android: con "audio/*" va directo a los audios y no pide permiso de cámara.
+ * Computadora: sin filtro, para poder subir también videos. */
 const zona = $('zona');
-$('archivo').onchange = (e) => { for (const f of e.target.files) agregarArchivo(f); e.target.value = ''; };
-zona.onclick = (e) => { if (e.target !== $('archivo')) $('archivo').click(); };
+if (EQUIPO === 'ios') $('archivo').accept = '.mp3,.m4a,.wav,.aac,.flac,.aif,.aiff';
+if (EQUIPO === 'android') $('archivo').accept = 'audio/*,.mp3,.wav,.m4a,.aac,.flac';
+for (const campo of [$('archivo'), $('archivoTodos')]) {
+  campo.onchange = () => { const elegidos = [...campo.files]; campo.value = ''; elegidos.forEach(agregarArchivo); };
+}
 zona.ondragover = (e) => { e.preventDefault(); zona.classList.add('over'); };
 zona.ondragleave = () => zona.classList.remove('over');
 zona.ondrop = (e) => { e.preventDefault(); zona.classList.remove('over'); for (const f of e.dataTransfer.files) agregarArchivo(f); };

@@ -3682,7 +3682,7 @@ function leerPref(k, def) {
 }
 
 // Versión publicada: la misma que CACHE en sw.js
-const VERSION = 'v27';
+const VERSION = 'v28';
 
 // Bitácora: qué pasó paso a paso, sin nombres de canciones. Se copia con "Copiar informe" para poder
 // arreglar fallas que solo salen en un teléfono de verdad.
@@ -7736,6 +7736,22 @@ $('pistas').addEventListener('pointerdown', (e) => {
   addEventListener('pointercancel', soltar);
 });
 
+// El espacio SIEMPRE es tocar o pausar, sin importar qué botón, lista o casilla se tocó antes: si no se atrapa
+// aquí, el navegador vuelve a apretar lo último. Solo se respeta al escribir texto. Sin nada abierto para tocar
+// no hace nada: para elegir con el teclado está Enter (que también marca las casillas).
+const SIN_TEXTO = ['range', 'checkbox', 'radio', 'file', 'button', 'submit', 'color', 'number'];
+const escribiendo = (el) => el instanceof Element && (el.isContentEditable || el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && !SIN_TEXTO.includes(el.type)));
+function teclaEspacio(e) {
+  if (e.key !== ' ' || e.ctrlKey || e.metaKey || e.altKey || escribiendo(e.target)) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (e.type !== 'keydown' || e.repeat) return;
+  if (!$('reproductor').hidden && !E.exportando && !$('calibrar').disabled) tocarPausar();
+}
+['keydown', 'keyup'].forEach((tipo) => window.addEventListener(tipo, teclaEspacio, true));
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.repeat && e.target instanceof Element && e.target.matches('input[type=checkbox]')) { e.preventDefault(); e.target.click(); }
+}, true);
+
 document.addEventListener('keydown', (e) => {
   if (e.defaultPrevented || $('reproductor').hidden || e.metaKey || e.ctrlKey || document.querySelector('dialog[open]') || e.target.tagName === 'TEXTAREA' || (e.target.tagName === 'INPUT' && e.target.type !== 'range')) return;
   if (E.activo && (e.key === '+' || e.key === '=')) { zoomEn(E.zoom * 1.5, anclaZoom()); return; }
@@ -7743,8 +7759,7 @@ document.addEventListener('keydown', (e) => {
   if (E.activo && e.code === 'KeyV') { aplicarHerramienta('flecha'); return; }
   if (E.activo && e.code === 'KeyI') { aplicarHerramienta('seleccion'); return; }
   if (e.code === 'Escape') cerrarKaraoke();
-  if (e.code === 'Space') { e.preventDefault(); tocarPausar(); }
-  else if (e.code === 'ArrowLeft') { e.preventDefault(); saltar(S.tiempo - 5); }
+  if (e.code === 'ArrowLeft') { e.preventDefault(); saltar(S.tiempo - 5); }
   else if (e.code === 'ArrowRight') { e.preventDefault(); saltar(S.tiempo + 5); }
   else if (e.code === 'KeyL') $('loopBtn').click();
   else if (e.code === 'KeyA') marcarOrilla('a');

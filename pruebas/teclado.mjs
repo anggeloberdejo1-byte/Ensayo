@@ -46,6 +46,17 @@ for (const [nombre, nav, tecla] of [['chrome', chromium, 'Tab'], ['safari', webk
   const { b, p, errores } = await abrir(nav);
   await p.evaluate(() => guardarCancion(16, false));
   await p.evaluate(() => cargarLista());
+  // Sin canción abierta no hay qué tocar: el espacio no aprieta nada, y al escribir se escribe
+  const quieto = [];
+  await p.locator('#abrirAjustes').click(); await espera(200);
+  await p.locator('#cerrarAjustes').focus(); await p.keyboard.press('Space'); await espera(200);
+  if (!(await p.evaluate(() => $('ajustes').open))) quieto.push('cerró Ajustes');
+  await p.evaluate(() => $('ajustes').close()); await p.locator('#abrirAjustes').focus(); await p.keyboard.press('Space'); await espera(200);
+  if (await p.evaluate(() => $('ajustes').open)) quieto.push('volvió a abrir Ajustes');
+  await p.evaluate(() => { $('ajustes').close(); document.querySelector('.cancion .principal').focus(); }); await p.keyboard.press('Space'); await espera(500);
+  if (await p.evaluate(() => !$('reproductor').hidden || !$('cargando').hidden)) quieto.push('abrió la canción');
+  if (await p.evaluate(() => S.sonando)) quieto.push('puso a sonar algo');
+  anota(!quieto.length, `Sin canción, el espacio no aprieta nada${quieto.length ? `: ${quieto.join(', ')}` : ''}`);
   const PASOS = [
     ['Biblioteca', async () => {}],
     ['Ajustes', () => p.evaluate(() => $('abrirAjustes').click())],
@@ -74,6 +85,17 @@ for (const [nombre, nav, tecla] of [['chrome', chromium, 'Tab'], ['safari', webk
     const w = await p.evaluate(() => ({ sonaba: S.sonando, estado: JSON.stringify([S.pistas.map((q) => [q.mute, q.solo]), S.loopOn, S.tono, $('estudio').hidden]) }));
     if (w.sonaba === v.sonaba || w.estado !== v.estado) espacio.push(`${sel}: ${w.sonaba === v.sonaba ? 'no tocó ni pausó' : 'además movió algo'}`);
   }
+  // También con una ventana abierta, y en una casilla no la cambia (eso lo hace Enter)
+  const sonando = () => p.evaluate(() => S.sonando), casilla = () => p.evaluate(() => document.querySelector('#dialogoDescargar input[type=checkbox]').checked);
+  await p.evaluate(() => $('abrirAjustes').click()); await p.locator('#cerrarAjustes').focus();
+  let antes = await sonando(); await p.keyboard.press('Space'); await espera(250);
+  if (await sonando() === antes || !(await p.evaluate(() => $('ajustes').open))) espacio.push('con Ajustes abierto');
+  await p.evaluate(() => { $('ajustes').close(); abrirDescargar(); document.querySelector('#dialogoDescargar input[type=checkbox]').focus(); });
+  antes = await sonando(); const marcada = await casilla(); await p.keyboard.press('Space'); await espera(250);
+  if (await sonando() === antes || await casilla() !== marcada) espacio.push('en una casilla');
+  await p.keyboard.press('Enter'); await espera(100);
+  if (await casilla() === marcada) espacio.push('Enter no marca la casilla');
+  await p.evaluate(() => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); });
   anota(!espacio.length, `El espacio siempre toca o pausa${espacio.length ? `\n      ${espacio.join('\n      ')}` : ''}`);
   await p.evaluate(() => { if (S.sonando) tocarPausar(); });
   // Los atajos

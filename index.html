@@ -748,7 +748,10 @@
   .e-fx-titulo { font-size: 9.5px; font-weight: 700; color: var(--e-tenue); text-align: center; opacity: .8; }
   .e-fx-fila { display: flex; justify-content: center; gap: 5px; }
   .e-mezclador.sin-fx .e-fx { display: none; }
-  .e-canal { flex-basis: 108px; }
+  .e-canal { flex-basis: 124px; }
+  /* Con 24 pistas casi todas quedan fuera de la pantalla: esas no se acomodan hasta que se ven. La primera sí, siempre: da el alto a la fila.
+     Sin efectos no hace falta, y dejarlo guardaría el alto de antes */
+  .e-mezclador:not(.sin-fx) .e-canal ~ .e-canal:not(.maestro) { content-visibility: auto; }
   .e-canal.maestro { flex-basis: 124px; }
   .e-pan-vacio { height: 57px; }
   .e-canal .e-fader-zona { margin-top: auto; }
@@ -1013,6 +1016,8 @@
   <symbol id="p-flauta" viewBox="0 0 24 24"><path d="M4.9 21.3 2.7 19.1a1 1 0 0 1 0-1.4l15-15a1 1 0 0 1 1.4 0l2.2 2.2a1 1 0 0 1 0 1.4l-15 15a1 1 0 0 1-1.4 0z"/><path d="M17.2 6.8h.01"/><path d="M12.6 11.4h.01"/><path d="M10 14h.01"/><path d="M7.4 16.6h.01"/></symbol>
   <symbol id="p-piano" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="M8.8 13v6.5"/><path d="M15.2 13v6.5"/><path d="M7.2 4.5V13h3.2V4.5z" fill="currentColor"/><path d="M13.6 4.5V13h3.2V4.5z" fill="currentColor"/></symbol>
   <symbol id="p-guitarra" viewBox="0 0 24 24"><path d="M12.9 11.1c1.9 1.9 1.1 3.5.7 4.4-.5 1.2-.2 1.9 0 2.8.4 1.6-.5 3-2.2 3.4-2.3.5-5-.5-6.8-2.3s-2.8-4.5-2.3-6.800c.4-1.7 1.8-2.6 3.4-2.2.9.2 1.6.5 2.8 0 .9-.4 2.5-1.2 4.4.7z"/><circle cx="8.7" cy="15.3" r="1.7"/><path d="M12.9 11.1 19.2 4.8"/><path d="m17.7 2.8 3.5 3.5"/></symbol>
+  <symbol id="p-teclados" viewBox="0 0 24 24"><rect x="1.8" y="6" width="20.4" height="12" rx="1.8"/><path d="M1.8 11h20.4"/><path d="M5.2 8.5h.01"/><path d="M8.2 8.5h.01"/><path d="M13.5 8.5h5.2"/><path d="M6.9 11v7"/><path d="M12 11v7"/><path d="M17.1 11v7"/></symbol>
+  <symbol id="p-tres" viewBox="0 0 24 24"><path d="M10.3 11.2c-2.7.2-4 1.9-3.3 3.7-2 .9-2.4 3.4-.8 5 2.5 2.4 9.1 2.4 11.6 0 1.6-1.6 1.2-4.1-.8-5 .7-1.8-.6-3.5-3.3-3.7"/><circle cx="12" cy="16.6" r="1.5"/><path d="M10.3 11.2V2.2h3.4v9"/><path d="M7.9 3.5h2.4"/><path d="M7.9 5.7h2.4"/><path d="M7.9 7.9h2.4"/><path d="M13.7 3.5h2.4"/><path d="M13.7 5.7h2.4"/><path d="M13.7 7.9h2.4"/></symbol>
   <symbol id="p-violines" viewBox="0 0 24 24"><path d="M7.6 10.400c-1.9.8-2.5 2.5-1.6 4 .5.9.5 1.4 0 2.2-1.3 2.3.3 4.9 3 4.900s4.3-2.6 3-4.900c-.5-.8-.5-1.3 0-2.2.9-1.5.3-3.2-1.6-4"/><path d="M9 16V4.2"/><path d="M7.4 3.400c0-1.5 3.2-1.5 3.2 0"/><path d="M20.5 3 15.2 21"/></symbol>
   <symbol id="p-bajo" viewBox="0 0 24 24"><path d="M4.8 9.600a5.2 5.2 0 1 1 10.4-.4c0 5.4-4 9-9.7 11.6"/><circle cx="6.9" cy="9.7" r="1.7" fill="currentColor"/><path d="M19.6 6.400h.01"/><path d="M19.6 11.600h.01"/></symbol>
   <symbol id="p-conga" viewBox="0 0 24 24"><ellipse cx="7" cy="5" rx="4" ry="1.7"/><path d="M3 5c-.7 5.4-.2 10.6 1.4 15.300h5.200C11.2 15.6 11.7 10.4 11 5"/><path d="M2.9 9.200c1.2 1 7 1 8.2 0"/><ellipse cx="17.6" cy="7.4" rx="3.4" ry="1.5"/><path d="M14.3 7.400c-.5 4.5-.1 8.9 1.2 12.900h4.200c1.3-4 1.7-8.4 1.2-12.9"/></symbol>
@@ -1022,6 +1027,7 @@
   <symbol id="p-guiro" viewBox="0 0 24 24"><path d="M3.2 20.800c-1.9-2-1.1-5.7 1.9-8.700L12.8 4.400c2.2-2.2 5-2.7 6.6-1.100s1.1 4.4-1.1 6.600l-7.7 7.700c-3 3-6.6 4.1-7.4 3.200z"/><path d="m8.2 11.6 3.2 3.2"/><path d="m10.7 9.1 3.2 3.2"/><path d="m13.2 6.6 3.2 3.2"/><path d="M20.8 13.500v7"/></symbol>
   <symbol id="p-maracas" viewBox="0 0 24 24"><path d="M11.3 10.700c-1.9 1.9-5.1 1.9-7 0s-2-5.2-.1-7.1 5.2-1.8 7.1.1 1.9 5.1 0 7z"/><path d="m11.4 10.8 4.2 9.4"/><path d="M19.9 11.700c-1.4 1-3.5.7-4.5-.8s-.8-3.7.6-4.7 3.5-.7 4.5.8.8 3.7-.6 4.700z"/><path d="m19 12.2 1.2 8"/></symbol>
   <symbol id="p-clave" viewBox="0 0 24 24"><path d="m4.2 16.2 15.6-7" stroke-width="4.6"/><path d="m5.8 5.6 4.5 3.2" stroke-width="4.6"/><path d="m14.9 15.7 3.6 2.6" stroke-width="4.6"/></symbol>
+  <symbol id="p-pandero" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.200"/><circle cx="12" cy="12" r="5.200"/><path d="M12 2.800v4"/><path d="M12 17.200v4"/><path d="M2.800 12h4"/><path d="M17.200 12h4"/><path d="m5.500 5.500 2.800 2.800"/><path d="m15.700 15.700 2.800 2.800"/><path d="m18.500 5.500-2.800 2.800"/><path d="m8.300 15.700-2.800 2.800"/></symbol>
   <symbol id="p-bombo" viewBox="0 0 24 24"><circle cx="12" cy="11.5" r="8.8"/><circle cx="12" cy="11.5" r="3"/><path d="m5.6 17.6-2 3.9"/><path d="m18.4 17.6 2 3.9"/></symbol>
   <symbol id="p-redoblante" viewBox="0 0 24 24"><ellipse cx="12" cy="7.6" rx="9.5" ry="3.2"/><path d="M2.5 7.600v7.600c0 1.8 4.2 3.2 9.5 3.200s9.5-1.4 9.5-3.200V7.6"/><path d="M7 10.500v7.3"/><path d="M12 10.900v7.5"/><path d="M17 10.500v7.3"/></symbol>
   <symbol id="p-hihat" viewBox="0 0 24 24"><path d="M12 2.500V21"/><path d="M2.5 8.700C5 7.2 8.2 6.4 12 6.400s7 .8 9.5 2.300z"/><path d="M2.5 11.300c2.5 1.5 5.7 2.3 9.5 2.300s7-.8 9.5-2.300z"/><path d="m8 21.5 4-3.3 4 3.3"/></symbol>
@@ -1328,6 +1334,7 @@
       </div>
       <div class="carril"><div></div><div class="eje" id="eje"></div></div>
       <p class="nota-flojas" id="notaFlojas" data-i18n="notaFlojas" hidden></p>
+      <p class="nota-flojas" id="notaOtra" data-i18n="notaOtra" hidden></p>
     </div>
 
     <div class="panel practica">
@@ -3426,14 +3433,14 @@ const TEXTOS = {
     modoEstudio: 'Estudio', modoEstudioSub: 'Voz, bombo, redoblante, toms, platillos, bajo, guitarra, piano y otros',
     modoSalsa: 'Salsa', modoSalsaSub: 'Voz, congas y timbal juntos, bombo, campana y platillos, bajo, guitarra, piano y otros',
     modoMaxima: 'Máxima calidad', macRapidoT: '1 a 3 min por canción', macMaximaT: '4 a 8 min por canción',
-    macRapidoSub: 'Cada instrumento en su pista: voz líder, coros, metales, maderas, piano, bajo, congas y más. Solo salen los que suenan en la canción.',
+    macRapidoSub: 'Cada instrumento en su pista: voz líder, coros, trompetas, trombones, saxos, piano, tres, bajo, congas, bongó, timbal, campanas, güiro, clave y más. Solo salen los que suenan en la canción.',
     macMaximaSub: 'Las mismas pistas, más limpias: varios modelos se ayudan entre sí.',
     avisoMac: 'Todo pasa en tu Mac: la canción no sale de aquí, y el motor borra su copia al terminar.',
     mac_enviando: 'Pasando la canción al motor', mac_cortada: 'Se cortó la conexión con el motor: sigo en cuanto vuelva', mac_en_cola: 'Esperando turno en el motor', mac_escuchando: 'Escuchando qué instrumentos hay', mac_voces: 'Separando las voces',
     mac_instrumentos: 'Separando los instrumentos', mac_percusion: 'Separando la percusión', mac_guardando: 'Guardando las pistas', mac_trayendo: 'Trayendo las pistas',
     macSigue: 'Puedes cerrar esta página: el motor sigue trabajando, y cuando vuelvas continúa.', errMac: 'No encuentro el motor de tu Mac. Ábrelo con «Abrir Ensayo» y toca Reintentar.',
     yaSeparada: 'Ya la tienes separada en este modo: está en tu lista como «{t}».',
-    floja: 'floja', flojaT: 'Salió floja: en esta pista se oyen otros instrumentos', notaFlojas: 'Las pistas marcadas «floja» salieron con restos de otros instrumentos.',
+    floja: 'floja', flojaT: 'Salió floja: en esta pista se oyen otros instrumentos', notaFlojas: 'Las pistas marcadas «floja» salieron con restos de otros instrumentos.', notaOtra: 'En «Otra percusión» está lo que se oye como percusión y no se pudo reconocer: puede ser un güiro, la cáscara del timbal o un cajón.',
     descargandoBateria: 'Descargando el modelo de batería (solo la primera vez)', separandoBateria: 'Separando las piezas de la batería',
     vacio: 'Sube una canción y aquí aparecerá con sus pistas separadas, lista para ensayar.', vacioT: 'Tu biblioteca está vacía',
     elegir: 'Elegir archivo', tusCanciones: 'Tus canciones', atras5: 'Atrás 5 s', barraTiempoT: 'Punto de la canción', adelante5: 'Adelante 5 s', bajarTono: 'Bajar tono', subirTono: 'Subir tono', abrirBtn: 'Abrir', borrar: 'Borrar',
@@ -3499,8 +3506,8 @@ const TEXTOS = {
     tonalidad: 'Tonalidad', mayor: 'mayor', menor: 'menor', original: 'original', silenciar: 'Silenciar', solo: 'Solo', volumen: 'Volumen',
     vocals: 'Voz', drums: 'Batería', bass: 'Bajo', guitar: 'Guitarra', piano: 'Piano', other: 'Otros',
     kick: 'Bombo', snare: 'Redoblante', toms: 'Toms', cymbals: 'Platillos', congas: 'Congas y timbal', campana: 'Campana y platillos',
-    voz_lider: 'Voz líder', coros: 'Coros', trompeta: 'Trompetas', trombon: 'Trombones', saxos: 'Saxos', flauta: 'Flauta', piano_y_teclados: 'Piano y teclados', tres_y_guitarra: 'Tres y guitarra',
-    violines: 'Violines', bajo: 'Bajo', conga: 'Congas', bongo: 'Bongó', timbal: 'Timbal', bongo_y_timbal: 'Bongó y timbal', campanas: 'Campanas', guiro_maracas: 'Güiro y maracas', clave: 'Clave', campana_guiro_clave: 'Campana, güiro y clave', bombo: 'Bombo', redoblante: 'Redoblante', hihat: 'Hi-hat', tom: 'Toms', platillos: 'Platillos', resto: 'Resto',
+    voz_lider: 'Voz líder', coros: 'Coros', trompeta: 'Trompetas', trombon: 'Trombones', saxos: 'Saxos', flauta: 'Flauta', piano_y_teclados: 'Piano y teclados', teclados: 'Teclados', tres_y_guitarra: 'Tres y guitarra', tres: 'Tres', guitarra: 'Guitarra',
+    violines: 'Violines', bajo: 'Bajo', conga: 'Congas', bongo: 'Bongó', timbal: 'Timbal', bongo_y_timbal: 'Bongó y timbal', campanas: 'Campanas', guiro_maracas: 'Güiro y maracas', clave: 'Clave', campana_guiro_clave: 'Campana, güiro y clave', otra_percusion: 'Otra percusión', bombo: 'Bombo', redoblante: 'Redoblante', hihat: 'Hi-hat', tom: 'Toms', platillos: 'Platillos', resto: 'Resto',
     'sec:Intro': 'Intro', 'sec:Estrofa': 'Estrofa', 'sec:Coro': 'Coro', 'sec:Puente': 'Puente', 'sec:Final': 'Final', 'sec:Canción': 'Canción', 'sec:Parte': 'Parte',
     credito: 'Hecha por Anggelo Berdejo — El Ñañe', otras: 'Otras herramientas', paypal: 'Apoya este proyecto en PayPal',
     subtitulo: 'Subtítulo', subtituloT: 'Subtítulo: la letra traducida debajo (español ⇄ inglés)', atajoSub: 'subtítulo',
@@ -3508,6 +3515,7 @@ const TEXTOS = {
     tradError: 'No se pudo traducir', tradSinPt: 'para portugués abre Ensayo en Chrome', tradRed: 'la primera vez necesita internet',
     idiomaEs: 'español', idiomaEn: 'inglés', idiomaPt: 'portugués',
     letraT: 'Letra', sacarLetra: 'Sacar la letra', letraNota: 'Busca la letra en internet y la pone al ritmo de la voz. Si no la encuentra, la IA la escucha y la escribe.',
+    letraRed: 'No hay conexión para sacar la letra. Revisa el internet y toca «Sacar la letra» otra vez.', letraFallo: 'No se pudo sacar la letra. Toca «Sacar la letra» para intentar otra vez, o pégala.',
     eLetraT: 'Mostrar u ocultar la letra', eSinLetra: 'Esta canción todavía no tiene letra.',
     letraAntes: 'Letra antes', letraDespues: 'Letra después', ajusteLetra: 'Ajuste fino: mueve toda la letra antes o después',
     buscandoLetra: 'Buscando la letra en internet', buscarT: 'Buscar en internet', buscarPh: 'Artista y canción', buscar: 'Buscar', oPegala: 'O pégala tú',
@@ -3552,14 +3560,14 @@ const TEXTOS = {
     modoEstudio: 'Studio', modoEstudioSub: 'Vocals, kick, snare, toms, cymbals, bass, guitar, piano and other',
     modoSalsa: 'Salsa', modoSalsaSub: 'Vocals, congas and timbales together, kick, bell and cymbals, bass, guitar, piano and other',
     modoMaxima: 'Best quality', macRapidoT: '1–3 min per song', macMaximaT: '4–8 min per song',
-    macRapidoSub: 'Every instrument on its own track: lead vocal, coro, brass, woodwinds, piano, bass, congas and more. Only the ones that actually play in the song.',
+    macRapidoSub: 'Every instrument on its own track: lead vocal, coro, trumpets, trombones, saxes, piano, tres, bass, congas, bongos, timbales, bells, güiro, clave and more. Only the ones that actually play in the song.',
     macMaximaSub: 'The same tracks, cleaner: several models help each other.',
     avisoMac: 'Everything happens on your Mac: the song never leaves it, and the engine deletes its copy when done.',
     mac_enviando: 'Handing the song to the engine', mac_cortada: 'Lost the connection to the engine: resuming as soon as it’s back', mac_en_cola: 'Waiting for the engine', mac_escuchando: 'Listening for which instruments play', mac_voces: 'Separating the vocals',
     mac_instrumentos: 'Separating the instruments', mac_percusion: 'Separating the percussion', mac_guardando: 'Saving the tracks', mac_trayendo: 'Getting the tracks',
     macSigue: 'You can close this page: the engine keeps working and picks up when you come back.', errMac: 'Can’t find the engine on your Mac. Open it with “Abrir Ensayo” and tap Retry.',
     yaSeparada: 'You already have it in this mode: it’s in your list as “{t}”.',
-    floja: 'weak', flojaT: 'Came out weak: other instruments can be heard on this track', notaFlojas: 'Tracks marked “weak” came out with traces of other instruments.',
+    floja: 'weak', flojaT: 'Came out weak: other instruments can be heard on this track', notaFlojas: 'Tracks marked “weak” came out with traces of other instruments.', notaOtra: '“Other percussion” holds what sounds like percussion but could not be identified: it may be a güiro, the timbales cáscara or a cajón.',
     descargandoBateria: 'Downloading the drum model (first time only)', separandoBateria: 'Splitting the drum kit',
     vacio: 'Upload a song and it will show up here with its stems separated, ready to practice.', vacioT: 'Your library is empty',
     elegir: 'Choose file', tusCanciones: 'Your songs', atras5: 'Back 5 s', barraTiempoT: 'Point in the song', adelante5: 'Forward 5 s', bajarTono: 'Key down', subirTono: 'Key up', abrirBtn: 'Open', borrar: 'Delete',
@@ -3625,8 +3633,8 @@ const TEXTOS = {
     tonalidad: 'Key', mayor: 'major', menor: 'minor', original: 'original', silenciar: 'Mute', solo: 'Solo', volumen: 'Volume',
     vocals: 'Vocals', drums: 'Drums', bass: 'Bass', guitar: 'Guitar', piano: 'Piano', other: 'Other',
     kick: 'Kick', snare: 'Snare', toms: 'Toms', cymbals: 'Cymbals', congas: 'Congas & timbales', campana: 'Bell & cymbals',
-    voz_lider: 'Lead vocal', coros: 'Coro', trompeta: 'Trumpets', trombon: 'Trombones', saxos: 'Saxes', flauta: 'Flute', piano_y_teclados: 'Piano & keys', tres_y_guitarra: 'Tres & guitar',
-    violines: 'Violins', bajo: 'Bass', conga: 'Congas', bongo: 'Bongos', timbal: 'Timbales', bongo_y_timbal: 'Bongos & timbales', campanas: 'Bells', guiro_maracas: 'Güiro & maracas', clave: 'Clave', campana_guiro_clave: 'Bell, güiro & clave', bombo: 'Kick', redoblante: 'Snare', hihat: 'Hi-hat', tom: 'Toms', platillos: 'Cymbals', resto: 'Rest',
+    voz_lider: 'Lead vocal', coros: 'Coro', trompeta: 'Trumpets', trombon: 'Trombones', saxos: 'Saxes', flauta: 'Flute', piano_y_teclados: 'Piano & keys', teclados: 'Keys', tres_y_guitarra: 'Tres & guitar', tres: 'Tres', guitarra: 'Guitar',
+    violines: 'Violins', bajo: 'Bass', conga: 'Congas', bongo: 'Bongos', timbal: 'Timbales', bongo_y_timbal: 'Bongos & timbales', campanas: 'Bells', guiro_maracas: 'Güiro & maracas', clave: 'Clave', campana_guiro_clave: 'Bell, güiro & clave', otra_percusion: 'Other percussion', bombo: 'Kick', redoblante: 'Snare', hihat: 'Hi-hat', tom: 'Toms', platillos: 'Cymbals', resto: 'Rest',
     'sec:Intro': 'Intro', 'sec:Estrofa': 'Verse', 'sec:Coro': 'Chorus', 'sec:Puente': 'Bridge', 'sec:Final': 'Outro', 'sec:Canción': 'Song', 'sec:Parte': 'Part',
     credito: 'Built by Anggelo Berdejo — El Ñañe', otras: 'More tools', paypal: 'Support this project on PayPal',
     eLetraT: 'Show or hide the lyrics', eSinLetra: 'This song has no lyrics yet.',
@@ -3639,6 +3647,7 @@ const TEXTOS = {
     tradError: 'Could not translate', tradSinPt: 'for Portuguese open Ensayo in Chrome', tradRed: 'the first time it needs internet',
     idiomaEs: 'Spanish', idiomaEn: 'English', idiomaPt: 'Portuguese',
     letraT: 'Lyrics', sacarLetra: 'Get the lyrics', letraNota: 'Finds the lyrics online and syncs them to the vocals. If they are not found, the AI listens and writes them.',
+    letraRed: 'No connection to get the lyrics. Check the internet and tap “Get the lyrics” again.', letraFallo: 'The lyrics could not be worked out. Tap “Get the lyrics” to try again, or paste them.',
     descargandoLetra: 'Downloading the lyrics model (first time only)', escuchandoLetra: 'Listening to the vocals and writing the lyrics',
     sinLetra: 'No sung lyrics were found in this song.', ocultarLetra: 'Hide lyrics', otraVez: 'Get them again',
     karaoke: 'Karaoke', editarLetra: 'Edit lyrics', pegarLetra: 'Paste lyrics', usarLetra: 'Sync', cargarTxt: 'Load .txt or .lrc',
@@ -3671,7 +3680,7 @@ function leerPref(k, def) {
 }
 
 // Versión publicada: la misma que CACHE en sw.js
-const VERSION = 'v25';
+const VERSION = 'v26';
 
 // Bitácora: qué pasó paso a paso, sin nombres de canciones. Se copia con "Copiar informe" para poder
 // arreglar fallas que solo salen en un teléfono de verdad.
@@ -3813,10 +3822,10 @@ const cssVar = (v) => getComputedStyle(document.documentElement).getPropertyValu
 const PISTAS = {
   vocals: ['voz', 25, .17], voz_lider: ['voz', 25, .17], coros: ['coros', 2, .13],
   trompeta: ['trompeta', 72, .15], trombon: ['trombon', 48, .15], saxos: ['saxos', 100, .13], flauta: ['flauta', 125, .14],
-  piano: ['piano', 290, .16], piano_y_teclados: ['piano', 290, .16], guitar: ['guitarra', 318, .15], tres_y_guitarra: ['guitarra', 318, .15], violines: ['violines', 342, .14],
+  piano: ['piano', 290, .16], piano_y_teclados: ['piano', 290, .16], teclados: ['teclados', 274, .13, .05], tres: ['tres', 306, .15, -.04], guitar: ['guitarra', 318, .15], guitarra: ['guitarra', 318, .15], tres_y_guitarra: ['guitarra', 318, .15], violines: ['violines', 342, .14],
   bass: ['bajo', 255, .16], bajo: ['bajo', 255, .16],
   congas: ['conga', 152, .14], conga: ['conga', 152, .14], bongo: ['bongo', 168, .12], bongo_y_timbal: ['timbal', 182, .11], timbal: ['timbal', 182, .11],
-  campana: ['campana', 205, .11], campana_guiro_clave: ['campana', 205, .11], campanas: ['campana', 205, .11], guiro_maracas: ['guiro', 222, .11], clave: ['clave', 238, .13],
+  campana: ['campana', 205, .11], campana_guiro_clave: ['campana', 205, .11], campanas: ['campana', 205, .11], guiro_maracas: ['guiro', 222, .11], clave: ['clave', 238, .13], otra_percusion: ['pandero', 195, .06],
   drums: ['bateria', 265, .06], kick: ['bombo', 265, .07, -.05], bombo: ['bombo', 265, .07, -.05], snare: ['redoblante', 265, .06], redoblante: ['redoblante', 265, .06],
   hihat: ['hihat', 265, .05, .05], toms: ['toms', 265, .06, -.02], tom: ['toms', 265, .06, -.02], cymbals: ['platillos', 265, .04, .08], platillos: ['platillos', 265, .04, .08],
   other: ['resto', 80, .02], resto: ['resto', 80, .02],
@@ -3845,9 +3854,9 @@ function legible(color, fondos, min = 4.55) {
 const colorPista = (nombre) => `rgb(${colorEn(nombre, luzDe(hexRgb(cssVar('--surface'))) < .5).join(',')})`;
 const icPista = (nombre) => `<span class="ic-pista" style="--c:${colorPista(nombre)}"><svg class="icono" aria-hidden="true"><use href="#p-${(PISTAS[nombre] || ['resto'])[0]}"/></svg></span>`;
 const COLOR_SECCION = ['--brass', '--ember', '--verdigris', '--rust', '--focus', '--parchment-dim'];
-const ORDEN_PISTAS = ['vocals', 'drums', 'congas', 'kick', 'snare', 'toms', 'cymbals', 'campana', 'bass', 'guitar', 'piano', 'other',
-  'voz_lider', 'coros', 'trompeta', 'trombon', 'saxos', 'flauta', 'piano_y_teclados', 'tres_y_guitarra', 'violines', 'bajo',
-  'conga', 'bongo', 'timbal', 'bongo_y_timbal', 'campanas', 'guiro_maracas', 'clave', 'campana_guiro_clave', 'bombo', 'redoblante', 'hihat', 'tom', 'platillos', 'resto'];
+const ORDEN_PISTAS = ['vocals', 'drums', 'congas', 'kick', 'snare', 'toms', 'cymbals', 'campana', 'bass', 'guitar',
+  'voz_lider', 'coros', 'trompeta', 'trombon', 'saxos', 'flauta', 'piano', 'piano_y_teclados', 'teclados', 'tres', 'guitarra', 'tres_y_guitarra', 'violines', 'bajo',
+  'conga', 'bongo', 'timbal', 'bongo_y_timbal', 'campanas', 'guiro_maracas', 'clave', 'campana_guiro_clave', 'otra_percusion', 'bombo', 'redoblante', 'hihat', 'tom', 'platillos', 'other', 'resto'];
 const ARCHIVOS_MODELO = { mRapido: ['models/htdemucs.onnx'], mEstudio: ['models/htdemucs_6s.onnx'], mBateria: ['models/bateria.onnx.1', 'models/bateria.onnx.2'] };
 let modo = 'rapido';
 
@@ -4380,8 +4389,8 @@ async function buscarMotor() {
 const NOMBRE_MAC = { congas: 'conga', toms: 'tom' };
 // Para el tempo, los acordes y las secciones, las pistas se juntan como las conoce el análisis
 const FAMILIAS_MAC = {
-  vocals: ['voz_lider', 'coros'], drums: ['conga', 'bongo', 'timbal', 'bongo_y_timbal', 'campanas', 'guiro_maracas', 'clave', 'campana_guiro_clave', 'bombo', 'redoblante', 'hihat', 'tom', 'platillos'], bass: ['bajo'],
-  guitar: ['tres_y_guitarra', 'violines'], piano: ['piano_y_teclados'], other: ['trompeta', 'trombon', 'saxos', 'flauta', 'resto'],
+  vocals: ['voz_lider', 'coros'], drums: ['conga', 'bongo', 'timbal', 'bongo_y_timbal', 'campanas', 'guiro_maracas', 'clave', 'campana_guiro_clave', 'otra_percusion', 'bombo', 'redoblante', 'hihat', 'tom', 'platillos'], bass: ['bajo'],
+  guitar: ['tres_y_guitarra', 'tres', 'guitarra', 'violines'], piano: ['piano_y_teclados', 'piano', 'teclados'], other: ['trompeta', 'trombon', 'saxos', 'flauta', 'resto'],
 };
 
 // La canción pasa en partes de 8 MB, cada una con su huella. Si se corta la conexión o se cierra la página, al volver
@@ -5279,7 +5288,7 @@ async function procesarLetra(c) {
           else if (m.tipo === 'listo') ok(m.palabras);
           else mal(new Error(m.mensaje));
         };
-        trabajadorLetra.onerror = (e) => mal(new Error(e.message || 'Error al sacar la letra'));
+        trabajadorLetra.onerror = (e) => mal(new Error(e.message || 'NetworkError'));  // sin mensaje: no pudo bajar la IA
         trabajadorLetra.postMessage({ audio, partes, calidad: calidadLetra, idioma: idiomaLetra }, [audio.buffer]);
       });
       // Una palabra no dura más de 1.5 s: si Whisper la estira, se acerca a su final
@@ -5302,7 +5311,7 @@ async function procesarLetra(c) {
     c.letra = null;
     if (trabajadorLetra) { trabajadorLetra.terminate(); trabajadorLetra = null; }
     letraEnCurso = null;
-    if (esta()) { pintarLetra(); $('letraEstado').textContent = `${t('errorT')}: ${err.message}`; }
+    if (esta()) { pintarLetra(); $('letraEstado').textContent = $('eLetraEstado').textContent = t(motivoFalla(err) === t('errRed') ? 'letraRed' : 'letraFallo'); }
     return;
   }
   letraEnCurso = null;
@@ -5808,6 +5817,7 @@ function construirReproductor() {
     pistas.appendChild(carril);
   });
   $('notaFlojas').hidden = !flojas.length;
+  $('notaOtra').hidden = !S.pistas.some((p) => p.nombre === 'otra_percusion');
 
   const eje = $('eje');
   eje.innerHTML = '';
@@ -5960,7 +5970,7 @@ function dibujarOndas() {
  * ===================================================================== */
 const MAX_SALIDAS = 24;   // salidas del motor, una por pista (la que sigue es el metrónomo)
 const GRUPO_VOZ = ['vocals', 'voz_lider', 'coros'];
-const GRUPO_BATERIA = ['drums', 'kick', 'snare', 'toms', 'cymbals', 'congas', 'campana', 'conga', 'bongo', 'timbal', 'bongo_y_timbal', 'campanas', 'guiro_maracas', 'clave', 'campana_guiro_clave', 'bombo', 'redoblante', 'hihat', 'tom', 'platillos'];
+const GRUPO_BATERIA = ['drums', 'kick', 'snare', 'toms', 'cymbals', 'congas', 'campana', 'conga', 'bongo', 'timbal', 'bongo_y_timbal', 'campanas', 'guiro_maracas', 'clave', 'campana_guiro_clave', 'otra_percusion', 'bombo', 'redoblante', 'hihat', 'tom', 'platillos'];
 const GRUPO_BAJO = ['bass', 'bajo'];
 const NOTAS_DELAY = { '1/4': 1, '1/8.': 0.75, '1/8': 0.5, '1/16': 0.25 };
 let mezcla = null;      // la cadena que suena
@@ -6205,7 +6215,7 @@ document.querySelectorAll('#expRango button').forEach((b) => b.onclick = () => {
 document.querySelectorAll('#expClick button').forEach((b) => b.onclick = () => marcar('expClick', 'click', E.expClick = b.dataset.click));
 document.querySelectorAll('#expFormatos button').forEach((b) => b.onclick = () => { guardarPref('formatoDescarga', D.formato = b.dataset.formato); marcar('expFormatos', 'formato', D.formato); });
 $('cerrarExportar').onclick = () => { if (!E.exportando) $('dialogoExportar').close(); };
-$('expIr').onclick = () => exportarMezcla().catch((e) => { E.exportando = false; $('expIr').disabled = false; $('expEstado').textContent = `${t('errorT')}: ${e.message}`; });
+$('expIr').onclick = () => exportarMezcla().catch((e) => { E.exportando = false; $('expIr').disabled = false; $('expEstado').textContent = `${t('errorT')}: ${motivoFalla(e)}`; });
 
 async function exportarMezcla() {
   if (E.exportando) return;
@@ -6430,7 +6440,7 @@ async function detenerGrabacion() {
   if (rec.enLoop) { S.loopOn = rec.loopAntes; enviarLoop(); }
   E.rec = null;
   pintarGrabar();
-  try { await terminarToma(rec); } catch (e) { aviso(`${t('errorT')}: ${e.message}`); construirEstudio(); }
+  try { await terminarToma(rec); } catch (e) { aviso(`${t('errorT')}: ${motivoFalla(e)}`); construirEstudio(); }
 }
 
 async function terminarToma(rec) {
@@ -7225,13 +7235,17 @@ function redimensionarEstudio() {
     }
   }
   E.h = ALTO.regla + ALTO.secc + ALTO.acordes + (S.pistas.length + (E.rec ? 1 : 0)) * ALTO.pista;
+  // Primero se mide todo y después se cambia: alternarlo obliga a acomodar la página una vez por pista
+  const talla = (c) => [Math.round(c.clientWidth * E.dpr), Math.round(c.clientHeight * E.dpr)], mapa = $('eMapaCanvas');
+  const otros = [mapa, ...document.querySelectorAll('.maestro .e-medidor, .e-ent-medidor')].map((c) => [c, ...talla(c)]);
+  // Los de las pistas son todos iguales: basta medir uno. Medir los que no se ven obligaría a acomodarlos
+  const canales = [...document.querySelectorAll('.e-canal:not(.maestro) .e-medidor')], igual = canales.length ? talla(canales[0]) : null;
+  for (const c of canales) otros.push([c, ...igual]);
   cv.style.height = E.h + 'px';
   cv.width = Math.round(E.w * E.dpr); cv.height = Math.round(E.h * E.dpr);
   if (!E.base) E.base = document.createElement('canvas');
   E.base.width = cv.width; E.base.height = cv.height;
-  const mapa = $('eMapaCanvas');
-  mapa.width = Math.round(mapa.clientWidth * E.dpr); mapa.height = Math.round(mapa.clientHeight * E.dpr);
-  document.querySelectorAll('.e-medidor').forEach((m) => { m.width = Math.round(m.clientWidth * E.dpr); m.height = Math.round(m.clientHeight * E.dpr); });
+  otros.forEach(([c, w, h]) => { c.width = w; c.height = h; });
   limitarVista();
   E.sucio = E.sucioMapa = true;
 }

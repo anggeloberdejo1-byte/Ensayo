@@ -9,7 +9,7 @@
  * versión de CACHE (v1 -> v2 ...) para que los usuarios reciban la versión
  * nueva en vez de la vieja cacheada, y la de VERSION en index.html.
  */
-const CACHE = "ensayo-v25";
+const CACHE = "ensayo-v26";
 const ARCHIVOS = [
   "./",
   "./index.html",

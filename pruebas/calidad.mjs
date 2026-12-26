@@ -28,7 +28,7 @@ const PANTALLAS = {
 const preparar = async (p) => {
   await p.evaluate(async (letra) => {
     const { n, pistas, analisis } = armarCancion(24, false), k = Object.keys(pistas), otras = {};
-    ['voz_lider', 'coros', 'trompeta', 'trombon', 'saxos', 'flauta', 'piano_y_teclados', 'tres_y_guitarra', 'violines', 'bajo', 'conga', 'bongo_y_timbal', 'campana_guiro_clave', 'bombo', 'redoblante', 'hihat', 'platillos', 'resto'].forEach((x, i) => { otras[x] = (pistas[x] || pistas[k[i % k.length]]).slice(); });
+    ['voz_lider', 'coros', 'trompeta', 'trombon', 'saxos', 'flauta', 'piano', 'teclados', 'tres', 'guitarra', 'violines', 'bajo', 'conga', 'bongo', 'timbal', 'campanas', 'guiro_maracas', 'clave', 'otra_percusion', 'bombo', 'redoblante', 'hihat', 'platillos', 'resto'].forEach((x, i) => { otras[x] = (pistas[x] || pistas[k[i % k.length]]).slice(); });
     analisis.stems = Object.keys(otras);
     await bdGuardar({ id: 'calidad', titulo: 'Salsa de prueba con un título bien largo', duracion: 24, modo: 'mac-rapido', creada: Date.now(), analisis, formato: FORMATO, largo: n, letra: null, fuenteLetra: 'nada', sueltas: true, flojas: ['trombon'] }, otras, {});
     await cargarLista();

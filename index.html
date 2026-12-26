@@ -3436,6 +3436,7 @@ const TEXTOS = {
     macRapidoSub: 'Cada instrumento en su pista: voz líder, coros, trompetas, trombones, saxos, piano, tres, bajo, congas, bongó, timbal, campanas, güiro, clave y más. Solo salen los que suenan en la canción.',
     macMaximaSub: 'Las mismas pistas, más limpias: varios modelos se ayudan entre sí.',
     avisoMac: 'Todo pasa en tu Mac: la canción no sale de aquí, y el motor borra su copia al terminar.',
+    avisoMacNo: 'El motor de tu Mac está apagado, así que hay menos pistas. Haz doble clic en «Abrir Ensayo», en la carpeta Ensayo, y vuelve aquí.',
     mac_enviando: 'Pasando la canción al motor', mac_cortada: 'Se cortó la conexión con el motor: sigo en cuanto vuelva', mac_en_cola: 'Esperando turno en el motor', mac_escuchando: 'Escuchando qué instrumentos hay', mac_voces: 'Separando las voces',
     mac_instrumentos: 'Separando los instrumentos', mac_percusion: 'Separando la percusión', mac_guardando: 'Guardando las pistas', mac_trayendo: 'Trayendo las pistas',
     macSigue: 'Puedes cerrar esta página: el motor sigue trabajando, y cuando vuelvas continúa.', errMac: 'No encuentro el motor de tu Mac. Ábrelo con «Abrir Ensayo» y toca Reintentar.',
@@ -3563,6 +3564,7 @@ const TEXTOS = {
     macRapidoSub: 'Every instrument on its own track: lead vocal, coro, trumpets, trombones, saxes, piano, tres, bass, congas, bongos, timbales, bells, güiro, clave and more. Only the ones that actually play in the song.',
     macMaximaSub: 'The same tracks, cleaner: several models help each other.',
     avisoMac: 'Everything happens on your Mac: the song never leaves it, and the engine deletes its copy when done.',
+    avisoMacNo: 'The engine on your Mac is off, so you get fewer tracks. Double-click “Abrir Ensayo” in the Ensayo folder, then come back here.',
     mac_enviando: 'Handing the song to the engine', mac_cortada: 'Lost the connection to the engine: resuming as soon as it’s back', mac_en_cola: 'Waiting for the engine', mac_escuchando: 'Listening for which instruments play', mac_voces: 'Separating the vocals',
     mac_instrumentos: 'Separating the instruments', mac_percusion: 'Separating the percussion', mac_guardando: 'Saving the tracks', mac_trayendo: 'Getting the tracks',
     macSigue: 'You can close this page: the engine keeps working and picks up when you come back.', errMac: 'Can’t find the engine on your Mac. Open it with “Abrir Ensayo” and tap Retry.',
@@ -3680,7 +3682,7 @@ function leerPref(k, def) {
 }
 
 // Versión publicada: la misma que CACHE en sw.js
-const VERSION = 'v26';
+const VERSION = 'v27';
 
 // Bitácora: qué pasó paso a paso, sin nombres de canciones. Se copia con "Copiar informe" para poder
 // arreglar fallas que solo salen en un teléfono de verdad.
@@ -4381,8 +4383,20 @@ async function buscarMotor() {
   if (MOTOR === null) return;
   try { motorListo = (await (await pedirMotor('estado')).json()).listo; } catch (e) { motorListo = false; }
   document.body.toggleAttribute('data-motor', motorListo);
-  $('aviso').dataset.i18n = motorListo ? 'avisoMac' : 'aviso';
+  $('aviso').dataset.i18n = motorListo ? 'avisoMac' : 'avisoMacNo';
   $('aviso').textContent = t($('aviso').dataset.i18n);
+}
+// El motor puede despertar después que la app, como al prender la Mac: se le busca otra vez durante dos minutos, y
+// después cada vez que se vuelve a la ventana.
+if (MOTOR !== null) {
+  let buscando = false;
+  const rebuscar = async () => {
+    if (motorListo || buscando || document.hidden) return;
+    buscando = true; await buscarMotor(); buscando = false;
+  };
+  const reloj = setInterval(rebuscar, 5000);
+  setTimeout(() => clearInterval(reloj), 120000);
+  document.addEventListener('visibilitychange', rebuscar);
 }
 
 // «congas» ya es el nombre de una pista vieja que junta congas y timbal, y «toms», el de la batería de siempre

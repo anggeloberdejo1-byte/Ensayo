@@ -9,7 +9,7 @@
  * versión de CACHE (v1 -> v2 ...) para que los usuarios reciban la versión
  * nueva en vez de la vieja cacheada, y la de VERSION en index.html.
  */
-const CACHE = "ensayo-v23";
+const CACHE = "ensayo-v25";
 const ARCHIVOS = [
   "./",
   "./index.html",
@@ -17,7 +17,10 @@ const ARCHIVOS = [
   "./icon-192.png",
   "./icon-512.png",
   "./apple-touch-icon.png",
-  "./sello.webp"
+  "./sello.webp",
+  "./lib/estira.wasm",
+  "./lib/mp3.wasm",
+  "./licencias.txt"
 ];
 
 // Instalación: guardar los archivos base en el caché.
@@ -56,6 +59,8 @@ self.addEventListener("fetch", (evento) => {
   if (req.method !== "GET") return;
   // Los modelos (cientos de MB) los guarda la app; no duplicarlos aquí.
   if (req.url.includes("/models/") || /(^|\.)(huggingface\.co|hf\.co)$/.test(new URL(req.url).hostname)) return;
+  // El motor de la Mac y la prueba ciega: directo. Cada pista pesa decenas de MB y la app ya la guarda.
+  if (/^\/(motor|lab)(\/|$)/.test(new URL(req.url).pathname)) return;
   // Descargador Pro (corre en la Mac) y las miniaturas de YouTube: directo, sin guardarlos.
   if (/^(127\.0\.0\.1|i\.ytimg\.com)$/.test(new URL(req.url).hostname)) return;
 

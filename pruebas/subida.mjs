@@ -189,6 +189,32 @@ const PRUEBAS = {
     exige(/dañado/.test(rota) && /mp3, m4a o wav/.test(rota), rota);
     exige(/no es una canción/.test(texto), texto);
   },
+  'Mira el archivo por dentro, no su nombre': async ({ abrir }) => {
+    const { p } = await abrir();
+    await p.setInputFiles('#archivo', [suelto('recibo.mp3', '%PDF-1.7 ' + 'x'.repeat(900), 'audio/mpeg'), suelto('bajada.m4a', '<!DOCTYPE html><html><body>404</body></html>', 'audio/mp4'),
+      { name: 'foto.wav', mimeType: 'audio/wav', buffer: Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(500)]) }]);
+    await espera(1500);
+    const l = await lista(p);
+    exige(/por dentro es un PDF/.test(l[0]) && /una página web/.test(l[1]) && /una imagen/.test(l[2]), l.join(' | '));
+  },
+  'Una canción de más de 20 minutos no llena la memoria: lo dice': async ({ abrir }) => {
+    const { p } = await abrir();
+    // 21 minutos en 8 bits y 8 kHz: pesa poco, pero abierta ocuparía casi medio GB
+    const n = 21 * 60 * 8000, b = Buffer.alloc(44 + n, 128);
+    b.write('RIFF', 0); b.writeUInt32LE(36 + n, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);
+    b.writeUInt32LE(8000, 24); b.writeUInt32LE(8000, 28); b.writeUInt16LE(1, 32); b.writeUInt16LE(8, 34); b.write('data', 36); b.writeUInt32LE(n, 40);
+    await p.setInputFiles('#archivo', { name: 'Set completo.wav', mimeType: 'audio/wav', buffer: b });
+    for (let i = 0; i < 80 && !/tope es 20/.test((await lista(p)).join()); i++) await espera(250);
+    exige(/Dura 21 minutos y el tope es 20/.test((await lista(p)).join()), (await lista(p)).join(' | '));
+  },
+  'La misma canción no se separa dos veces en el mismo modo': async ({ abrir }) => {
+    const { p } = await abrir();
+    const huella = (await import('node:crypto')).createHash('sha256').update(CANCION.buffer).digest('hex');
+    await p.evaluate((h) => bdGuardar({ id: 'lista', titulo: 'Mi canción (lista)', creada: 1, duracion: 5, huella: `${h}:rapido`, analisis: { stems: ['vocals'] } }, { vocals: new Int16Array(10) }).then(cargarLista), huella);
+    await p.setInputFiles('#archivo', CANCION);
+    for (let i = 0; i < 40 && !/Ya la tienes separada/.test((await lista(p)).join()); i++) await espera(100);
+    exige(/Ya la tienes separada en este modo: está en tu lista como «Mi canción \(lista\)»/.test((await lista(p)).join()), (await lista(p)).join(' | '));
+  },
   'Quitar una canción de la cola la borra de verdad': async ({ abrir }) => {
     const { p, tocar } = await abrir();
     await p.setInputFiles('#archivo', [CANCION, OTRA]);
@@ -236,6 +262,15 @@ const PRUEBAS = {
     await recargar(p);
     await espera(700);
     exige((await lista(p)).some((x) => /^Canción vieja 2 pistas/.test(x)), 'no aparece la canción guardada');
+  },
+  'Al volver a la app se puede seguir con la canción o ir a la lista': async ({ abrir, tocar: _ }) => {
+    const { p, tocar } = await abrir();
+    await p.evaluate(() => { bdGuardar({ id: 'vieja', titulo: 'Canción vieja', creada: 1, duracion: 5, analisis: { stems: ['vocals', 'bass'] } }, { vocals: new Int16Array(10), bass: new Int16Array(10) }); history.replaceState(null, '', '#vieja'); });
+    await espera(200);
+    await recargar(p);
+    await p.getByRole('button', { name: 'Abrir la canción: Canción vieja' }).waitFor({ timeout: 4000 });
+    await tocar(p.getByRole('button', { name: 'Ver mis canciones' }));
+    exige(await p.locator('#cargando').isHidden() && !(await p.evaluate(() => location.hash)), 'no dejó ir a la lista');
   },
   'El informe sale completo y sin nombres de canciones': { solo: ['ios', 'android'], async prueba({ abrir }) {
     const { p, tocar } = await abrir();

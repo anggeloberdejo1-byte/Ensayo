@@ -9,7 +9,7 @@
  * versión de CACHE (v1 -> v2 ...) para que los usuarios reciban la versión
  * nueva en vez de la vieja cacheada, y la de VERSION en index.html.
  */
-const CACHE = "ensayo-v28";
+const CACHE = "ensayo-v29";
 const ARCHIVOS = [
   "./",
   "./index.html",
@@ -31,12 +31,13 @@ self.addEventListener("install", (evento) => {
   );
 });
 
-// Activación: borrar cachés viejos de versiones anteriores
-// (sin tocar "ensayo-modelos", donde vive el modelo de IA).
+// Activación: borrar los cachés de versiones anteriores de ESTA app ("ensayo-v…"), sin tocar
+// "ensayo-modelos", donde vive el modelo de IA. Las otras apps de Anggelo comparten la misma
+// dirección y el mismo almacén: sus cachés no se tocan.
 self.addEventListener("activate", (evento) => {
   evento.waitUntil(
     caches.keys().then((claves) =>
-      Promise.all(claves.filter((k) => k !== CACHE && k !== "ensayo-modelos").map((k) => caches.delete(k)))
+      Promise.all(claves.filter((k) => /^ensayo-v\d/.test(k) && k !== CACHE).map((k) => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });

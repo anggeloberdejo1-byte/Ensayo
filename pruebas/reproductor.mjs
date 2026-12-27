@@ -228,15 +228,32 @@ const PRUEBAS = {
     exige(v.formato === 2 && !v.viejas && !v.quedan.length, `quedó a medias: ${JSON.stringify(v)}`);
     exige(!v.mal && v.pistas.length === 6 && v.toma === 'Toma 1', `se perdió algo: ${JSON.stringify(v)}`);
   },
-  'Borrar todo no deja canciones, pistas, modelos ni ajustes': async ({ p }) => {
-    await p.evaluate(async () => { await guardarCancion(4); await cargarLista(); guardarPref('tema', 'noche'); await (await caches.open('ensayo-modelos')).put('/x', new Response('1')); });
+  'Borrar todo no deja canciones, pistas, modelos ni ajustes, y no toca lo de las otras apps': async ({ p }) => {
+    await p.evaluate(async () => {
+      await guardarCancion(4); await cargarLista(); guardarPref('tema', 'noche');
+      const pon = async (caja, url) => (await caches.open(caja)).put(url, new Response('1')), raiz = await navigator.storage.getDirectory(), hf = 'https://huggingface.co/';
+      const archivo = async (carpeta, nombre) => (await raiz.getDirectoryHandle(carpeta, { create: true })).getFileHandle(nombre, { create: true });
+      await pon('ensayo-modelos', '/x');
+      for (const m of ['onnx-community/whisper-base_timestamped', 'onnx-community/whisper-small_timestamped', 'Xenova/opus-mt-es-en', 'Xenova/opus-mt-en-es']) await pon('transformers-cache', `${hf}${m}/resolve/main/config.json`);
+      await archivo('descargas', '1');
+      // Lo de las otras apps, que viven en la misma dirección
+      await pon('estudio-v11', '/y'); await pon('transformers-cache', `${hf}otra/cosa/resolve/main/config.json`);
+      await archivo('estudio', 'toma1');
+      localStorage.setItem('estudio:tema', '"noche"'); localStorage.setItem('idioma', 'en');
+    });
     p.on('dialog', (d) => d.accept());
     await p.evaluate(() => { document.querySelector('.pie [data-abre="dialogoPrivacidad"]').click(); });
     await Promise.all([p.waitForNavigation(), p.click('#borrarTodo')]);
     await p.waitForFunction(() => typeof bdHacer === 'function');
     await espera(500);
-    const v = await p.evaluate(async () => ({ canciones: (await bdTodas()).length, pistas: await bdHacer('pistas', 'readonly', (s) => s.count()), modelos: (await caches.keys()).filter((k) => !/^ensayo-v\d/.test(k)), tema: document.documentElement.style.getPropertyValue('--bg') }));
-    exige(!v.canciones && !v.pistas && !v.modelos.length && v.tema === '#f7f0e2', JSON.stringify(v));
+    const v = await p.evaluate(async () => {
+      const claves = async (d) => { const r = []; for await (const k of d.keys()) r.push(k); return r.sort(); }, raiz = await navigator.storage.getDirectory();
+      return { canciones: (await bdTodas()).length, pistas: await bdHacer('pistas', 'readonly', (s) => s.count()), tema: document.documentElement.style.getPropertyValue('--bg'),
+        cajas: (await caches.keys()).filter((k) => !/^ensayo-v\d/.test(k)).sort(), modelos: (await (await caches.open('transformers-cache')).keys()).map((r) => new URL(r.url).pathname),
+        disco: await claves(raiz), toma: await claves(await raiz.getDirectoryHandle('estudio', { create: true })), ajustes: [localStorage['estudio:tema'], localStorage.idioma] };
+    });
+    exige(!v.canciones && !v.pistas && v.tema === '#f7f0e2', `quedó algo de Ensayo: ${JSON.stringify(v)}`);
+    exige(v.cajas.join() === 'estudio-v11,transformers-cache' && v.modelos.join() === '/otra/cosa/resolve/main/config.json' && v.disco.join() === 'estudio' && v.toma.join() === 'toma1' && v.ajustes.join() === '"noche",en', `los cachés, el disco o los ajustes no quedaron como debían: ${JSON.stringify(v)}`);
   },
   'Las 12 paletas: cada instrumento se distingue del fondo (3 a 1 o más)': async ({ p }) => {
     await p.evaluate(() => guardarCancion(6));

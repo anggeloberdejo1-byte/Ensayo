@@ -3682,7 +3682,7 @@ function leerPref(k, def) {
 }
 
 // Versión publicada: la misma que CACHE en sw.js
-const VERSION = 'v28';
+const VERSION = 'v29';
 
 // Bitácora: qué pasó paso a paso, sin nombres de canciones. Se copia con "Copiar informe" para poder
 // arreglar fallas que solo salen en un teléfono de verdad.
@@ -5925,16 +5925,20 @@ $('desIr').onclick = descargarPistas;
 document.querySelectorAll('[data-abre]').forEach((b) => b.onclick = () => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); $(b.dataset.abre).showModal(); });
 document.querySelectorAll('[data-cierra]').forEach((b) => b.onclick = () => b.closest('dialog').close());
 $('dialogoPrivacidad').addEventListener('click', (e) => { if (e.target === $('dialogoPrivacidad')) $('dialogoPrivacidad').close(); });
-// Canciones, grabaciones, modelos y ajustes: no queda nada de Ensayo en el equipo, salvo la app misma
+// Canciones, grabaciones, modelos y ajustes: no queda nada de Ensayo en el equipo, salvo la app misma.
+// Se borra cada cosa por su nombre, nunca «todo lo que haya»: las otras apps de Anggelo viven en la misma dirección
+// y comparten cachés, disco y ajustes. Si Ensayo empieza a guardar algo con otro nombre, hay que sumarlo aquí.
 $('borrarTodo').onclick = async () => {
   if (!confirm(t('privBorrarConfirma', { n: canciones.length }))) return;
   $('borrarTodo').disabled = true;
   if (S.sonando) tocarPausar();
   if (separador) { separador.terminate(); separador = null; }
   for (const almacenes of [() => bdHacer('canciones', 'readwrite', (s) => s.clear()), () => bdHacer('pistas', 'readwrite', (s) => s.clear()), () => colaHacer('readwrite', (datos, archivos) => { datos.clear(); archivos.clear(); }),
-    async () => { for (const k of await caches.keys()) if (!/^ensayo-v\d/.test(k)) await caches.delete(k); },
-    async () => { const raiz = await navigator.storage.getDirectory(); for await (const n of raiz.keys()) await raiz.removeEntry(n, { recursive: true }); }]) try { await almacenes(); } catch (e) {}
-  localStorage.clear();
+    async () => { for (const k of await caches.keys()) if (k.startsWith('ensayo-') && !/^ensayo-v\d/.test(k)) await caches.delete(k); },
+    // Los modelos de la letra y del traductor: Transformers.js los guarda en un caché suyo, que otra app también podría usar
+    async () => { const c = await caches.open('transformers-cache'); for (const r of await c.keys()) if (/\/(onnx-community\/whisper|Xenova\/opus-mt)-/.test(r.url)) await c.delete(r); },
+    async () => { await (await navigator.storage.getDirectory()).removeEntry('descargas', { recursive: true }); }]) try { await almacenes(); } catch (e) {}
+  for (const k of Object.keys(localStorage)) if (k.startsWith('ensayo:')) localStorage.removeItem(k);
   location.reload();
 };
 $('cerrarDescargar').onclick = () => $('dialogoDescargar').close();
